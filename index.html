@@ -24,7 +24,7 @@ body { padding-bottom: calc(var(--safe-bot) + 16px); }
 
 .refresh-bar.stale .stale-warn { display: block; }
 
-.refresh-btn { display: flex; align-items: center; gap: 7px; background: var(--accent); color: rgb(0, 0, 0); border: none; border-radius: 10px; padding: 9px 16px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: var(--font); white-space: nowrap; flex-shrink: 0; -webkit-tap-highlight-color: rgba(0, 201, 255, 0.3); touch-action: manipulation; appearance: none; transition: opacity 0.15s, transform 0.1s; }
+.refresh-btn { display: flex; align-items: center; gap: 7px; background: var(--accent); color: rgb(0, 0, 0); border-width: medium; border-style: none; border-color: currentcolor; border-image: none; border-radius: 10px; padding: 9px 16px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: var(--font); white-space: nowrap; flex-shrink: 0; -webkit-tap-highlight-color: rgba(0, 201, 255, 0.3); touch-action: manipulation; appearance: none; transition: opacity 0.15s, transform 0.1s; }
 
 .refresh-btn:active { opacity: 0.8; transform: scale(0.97); }
 
@@ -113,7 +113,7 @@ body { padding-bottom: calc(var(--safe-bot) + 16px); }
 
 .coin-row { padding: 11px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; transition: background 0.15s; }
 
-.coin-row:last-child { border-bottom: none; }
+.coin-row:last-child { border-bottom-width: medium; border-bottom-style: none; border-bottom-color: currentcolor; }
 
 .coin-row:hover { background: rgba(255, 255, 255, 0.016); }
 
@@ -151,7 +151,7 @@ body { padding-bottom: calc(var(--safe-bot) + 16px); }
 
 .target-row { padding: 11px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
 
-.target-row:last-child { border-bottom: none; }
+.target-row:last-child { border-bottom-width: medium; border-bottom-style: none; border-bottom-color: currentcolor; }
 
 .target-coin { font-size: 12px; font-weight: 600; color: var(--text); width: 50px; flex-shrink: 0; }
 
@@ -198,19 +198,19 @@ body { padding-bottom: calc(var(--safe-bot) + 16px); }
 <!-- REFRESH BAR -->
 <div class="refresh-bar" id="refreshBar">
   <div class="refresh-info">
-    <div class="refresh-status"><div class="live-dot"></div><span id="statusText">Loading prices…</span></div>
+    <div class="refresh-status"><div class="live-dot"></div><span id="statusText">Loading live prices…</span></div>
     <div class="refresh-age" id="ageText">—</div>
     <div class="stale-warn">⚠ Prices over 15 min old — tap Refresh</div>
   </div>
   <button class="refresh-btn" id="refreshBtn">
-    <svg id="refreshIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35A7.96 7.96 0 0012 4a8 8 0 00-8 8 8 8 0 008 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18a6 6 0 01-6-6 6 6 0 016-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"></path></svg>
+    <svg id="refreshIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class=""><path d="M17.65 6.35A7.96 7.96 0 0012 4a8 8 0 00-8 8 8 8 0 008 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18a6 6 0 01-6-6 6 6 0 016-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"></path></svg>
     Refresh Prices
   </button>
 </div>
 
 <!-- HEADER -->
 <div class="header">
-  <div><h1>Fidael's Crypto Portfolio</h1><p id="lastUpdated">Updated: —</p></div>
+  <div><h1>Fidael's Crypto Portfolio</h1><p id="lastUpdated">Updated: 1:39 pm · 26 Nov 2026</p></div>
   <div class="live-pill"><div class="live-dot"></div>CoinGecko live</div>
 </div>
 
@@ -218,13 +218,13 @@ body { padding-bottom: calc(var(--safe-bot) + 16px); }
 <div class="total-banner"><div class="total-inner">
   <div>
     <div class="total-label">Total portfolio value</div>
-    <div class="total-value" id="totalValue">$—</div>
-    <div class="total-delta" id="totalDelta">7 coins · loading…</div>
+    <div class="total-value" id="totalValue">$3,228</div>
+    <div class="total-delta" id="totalDelta">7 coins · CoinGecko live ✓</div>
   </div>
   <div class="total-stats">
-    <div class="stat-item"><div class="stat-label">Biggest holding</div><div class="stat-val" id="biggestHolding">—</div></div>
+    <div class="stat-item"><div class="stat-label">Biggest holding</div><div class="stat-val" id="biggestHolding">BNB $1,450</div></div>
     <div class="stat-item"><div class="stat-label">On Binance Earn</div><div class="stat-val green">XRP · NEAR 💰</div></div>
-    <div class="stat-item"><div class="stat-label">Next event</div><div class="stat-val accent" id="countdown">—</div></div>
+    <div class="stat-item"><div class="stat-label">Next event</div><div class="stat-val accent" id="countdown">in 13d · FOMC Dec 9</div></div>
   </div>
 </div></div>
 
@@ -237,44 +237,44 @@ body { padding-bottom: calc(var(--safe-bot) + 16px); }
 
   <div class="coin-row" id="row-bnb">
     <div class="clogo" style="background:#F3BA2F"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M12 2L8.5 5.5 10 7l2-2 2 2 1.5-1.5L12 2zM6.5 8L5 9.5 6.5 11 8 9.5 6.5 8zm11 0L16 9.5l1.5 1.5 1.5-1.5L17.5 8zM12 8l-4 4 4 4 4-4-4-4zm0 2.5L13.5 12 12 13.5 10.5 12 12 10.5zM6.5 13L5 14.5 6.5 16l1.5-1.5L6.5 13zm11 0L16 14.5l1.5 1.5 1.5-1.5L17.5 13zM12 17l-1.5 1.5 1.5 1.5 1.5-1.5L12 17z"></path></svg></div>
-    <div class="cinfo"><div class="cname">BNB <span class="ctag">⚡ live</span></div><div class="cdetail" id="det-bnb">2.59 coins</div><div class="cbar"><div class="cbar-fill" style="width:100%;background:#F3BA2F"></div></div></div>
-    <div class="cprice"><div class="cprice-val" id="val-bnb">—</div><div class="cprice-chg nt" id="chg-bnb">—</div><div class="cval" id="hval-bnb">—</div></div>
+    <div class="cinfo"><div class="cname">BNB <span class="ctag">⚡ live</span></div><div class="cdetail" id="det-bnb">2.59 coins · 44.9%</div><div class="cbar"><div class="cbar-fill" style="width:100%;background:#F3BA2F"></div></div></div>
+    <div class="cprice"><div class="cprice-val" id="val-bnb">$559.91</div><div class="cprice-chg up" id="chg-bnb">▲3.52%</div><div class="cval" id="hval-bnb">$1,450</div></div>
   </div>
 
   <div class="coin-row" id="row-xrp">
     <div class="clogo" style="background:#00aae4"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M7 3L12 8l5-5h3l-6.5 6.5c-.83.83-2.17.83-3 0L4 3h3zm10 18l-5-5-5 5H4l6.5-6.5c.83-.83 2.17-.83 3 0L20 21h-3z"></path></svg></div>
     <div class="cinfo"><div class="cname">XRP <span class="ctag">⚡ live</span></div><div class="cdetail" id="det-xrp">1,138 coins · Binance Earn 💰</div><div class="cbar"><div class="cbar-fill" style="width:84%;background:#00aae4"></div></div></div>
-    <div class="cprice"><div class="cprice-val" id="val-xrp">—</div><div class="cprice-chg nt" id="chg-xrp">—</div><div class="cval" id="hval-xrp">—</div></div>
+    <div class="cprice"><div class="cprice-val" id="val-xrp">$0.9620</div><div class="cprice-chg up" id="chg-xrp">▲5.16%</div><div class="cval" id="hval-xrp">$1,095</div></div>
   </div>
 
   <div class="coin-row" id="row-btc">
     <div class="clogo" style="background:#F7931A"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M14.5 10.17c.34-.2.58-.53.58-.97 0-.9-.72-1.2-1.83-1.2H11v2.4h2.25c.5 0 1-.06 1.25-.23zm.25 2.46c0-.97-.72-1.33-1.92-1.33H11v2.7h1.83c1.3 0 1.92-.5 1.92-1.37zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm2.38 11.45c0 1.4-1.07 2.05-2.63 2.05H9.5v2h-1v-2H7.5v-7h1v-2h1.5v2h2.75c1.5 0 2.38.72 2.38 2 0 .65-.3 1.15-.75 1.47.67.33 1 .9 1 1.48z"></path></svg></div>
-    <div class="cinfo"><div class="cname">Bitcoin (BTC) <span class="ctag">⚡ live</span></div><div class="cdetail" id="det-btc">0.00718 coins</div><div class="cbar"><div class="cbar-fill" style="width:27%;background:#F7931A"></div></div></div>
-    <div class="cprice"><div class="cprice-val" id="val-btc">—</div><div class="cprice-chg nt" id="chg-btc">—</div><div class="cval" id="hval-btc">—</div></div>
+    <div class="cinfo"><div class="cname">Bitcoin (BTC) <span class="ctag">⚡ live</span></div><div class="cdetail" id="det-btc">0.00718 coins · 13.5%</div><div class="cbar"><div class="cbar-fill" style="width:27%;background:#F7931A"></div></div></div>
+    <div class="cprice"><div class="cprice-val" id="val-btc">$60,942</div><div class="cprice-chg up" id="chg-btc">▲3.33%</div><div class="cval" id="hval-btc">$437.33</div></div>
   </div>
 
   <div class="coin-row" id="row-ada">
     <div class="clogo" style="background:#0033AD"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="4" r="1.5"></circle><circle cx="12" cy="20" r="1.5"></circle><circle cx="4" cy="8" r="1.5"></circle><circle cx="20" cy="8" r="1.5"></circle><circle cx="4" cy="16" r="1.5"></circle><circle cx="20" cy="16" r="1.5"></circle><circle cx="7" cy="6" r="1"></circle><circle cx="17" cy="6" r="1"></circle><circle cx="7" cy="18" r="1"></circle><circle cx="17" cy="18" r="1"></circle><circle cx="12" cy="12" r="2"></circle></svg></div>
-    <div class="cinfo"><div class="cname">Cardano (ADA) <span class="ctag">⚡ live</span></div><div class="cdetail" id="det-ada">635 coins · Sell 318@$0.30</div><div class="cbar"><div class="cbar-fill" style="width:8%;background:#0033AD"></div></div></div>
-    <div class="cprice"><div class="cprice-val" id="val-ada">—</div><div class="cprice-chg nt" id="chg-ada">—</div><div class="cval" id="hval-ada">—</div></div>
+    <div class="cinfo"><div class="cname">Cardano (ADA) <span class="ctag">⚡ live</span></div><div class="cdetail" id="det-ada">280.00 coins · Sell 140@$0.30</div><div class="cbar"><div class="cbar-fill" style="width:4%;background:#0033AD"></div></div></div>
+    <div class="cprice"><div class="cprice-val" id="val-ada">$0.14953</div><div class="cprice-chg up" id="chg-ada">▲4.98%</div><div class="cval" id="hval-ada">$41.87</div></div>
   </div>
 
   <div class="coin-row" id="row-kite">
     <div class="clogo" style="background:#FF6B2B"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 2L4 12l8 10 8-10L12 2zm0 3.5L17.5 12 12 18.5 6.5 12 12 5.5z"></path></svg></div>
     <div class="cinfo"><div class="cname">KITE <span class="ctag">⚡ live</span></div><div class="cdetail" id="det-kite">680 coins · Sell 340@$0.160 · 340@$0.170</div><div class="cbar"><div class="cbar-fill" style="width:3%;background:#FF6B2B"></div></div></div>
-    <div class="cprice"><div class="cprice-val" id="val-kite">—</div><div class="cprice-chg nt" id="chg-kite">—</div><div class="cval" id="hval-kite">—</div></div>
+    <div class="cprice"><div class="cprice-val" id="val-kite">$0.1387</div><div class="cprice-chg dn" id="chg-kite">▼1.46%</div><div class="cval" id="hval-kite">$94.29</div></div>
   </div>
 
   <div class="coin-row" id="row-near">
     <div class="clogo" style="background:#00C1DE"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M5 5h3.5l5 7.5V5H17v14h-3.5l-5-7.5V19H5V5z"></path></svg></div>
     <div class="cinfo"><div class="cname">NEAR Protocol (NEAR) <span class="ctag">⚡ live</span></div><div class="cdetail" id="det-near">22.20 coins · buy-in $4.90 · Binance Earn 💰</div><div class="cbar"><div class="cbar-fill" style="width:1.5%;background:#00C1DE"></div></div></div>
-    <div class="cprice"><div class="cprice-val" id="val-near">—</div><div class="cprice-chg nt" id="chg-near">—</div><div class="cval" id="hval-near">—</div></div>
+    <div class="cprice"><div class="cprice-val" id="val-near">$3.0900</div><div class="cprice-chg up" id="chg-near">▲8.00%</div><div class="cval" id="hval-near">$68.60</div></div>
   </div>
 
   <div class="coin-row" id="row-inj">
     <div class="clogo" style="background:#0082FA"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 3c-1.2 2.6-3.4 4.8-6 6 2.6 1.2 4.8 3.4 6 6 1.2-2.6 3.4-4.8 6-6-2.6-1.2-4.8-3.4-6-6zm0 4.2c.6 1 1.5 1.9 2.5 2.5-1 .6-1.9 1.5-2.5 2.5-.6-1-1.5-1.9-2.5-2.5 1-.6 1.9-1.5 2.5-2.5zM12 17.5l-2 3.5h4l-2-3.5z"></path></svg></div>
     <div class="cinfo"><div class="cname">Injective (INJ) <span class="ctag">⚡ live</span> <span class="cwarn">trade</span></div><div class="cdetail" id="det-inj">6.679 coins · buy-in ~$8.23 · Sell half@$9.47 · rest@$10.29</div><div class="cbar"><div class="cbar-fill" style="width:3%;background:#0082FA"></div></div></div>
-    <div class="cprice"><div class="cprice-val" id="val-inj">—</div><div class="cprice-chg nt" id="chg-inj">—</div><div class="cval" id="hval-inj">—</div></div>
+    <div class="cprice"><div class="cprice-val" id="val-inj">$6.160</div><div class="cprice-chg up" id="chg-inj">▲6.81%</div><div class="cval" id="hval-inj">$41.14</div></div>
   </div>
 
 </div><!-- end holdings -->
@@ -284,10 +284,10 @@ body { padding-bottom: calc(var(--safe-bot) + 16px); }
 
   <div class="panel">
     <div class="panel-header"><span class="panel-title">Target Tracker</span><span class="panel-badge green">Active</span></div>
-    <div class="target-row"><div class="target-coin">KITE</div><div class="target-track"><div class="target-fill" id="tgtfill-kite" style="width:0%;background:linear-gradient(90deg,#FF6B2B,#FFB800)"><div class="target-tip" style="background:#FFB800"></div></div></div><div class="target-info"><div class="target-pct" id="tgtpct-kite" style="color:var(--yellow)">—</div><div class="target-label">to $0.160</div></div></div>
-    <div class="target-row"><div class="target-coin">ADA</div><div class="target-track"><div class="target-fill" id="tgtfill-ada" style="width:0%;background:linear-gradient(90deg,#0033AD,#4A6FE3)"><div class="target-tip" style="background:#4A6FE3"></div></div></div><div class="target-info"><div class="target-pct" id="tgtpct-ada" style="color:#4A6FE3">—</div><div class="target-label">to $0.300</div></div></div>
-    <div class="target-row"><div class="target-coin">NEAR</div><div class="target-track"><div class="target-fill" id="tgtfill-near" style="width:0%;background:linear-gradient(90deg,#00C1DE,#00E5FF)"><div class="target-tip" style="background:#00E5FF"></div></div></div><div class="target-info"><div class="target-pct" id="tgtpct-near" style="color:var(--text2)">—</div><div class="target-label">to buy-in $4.90</div></div></div>
-    <div class="target-row"><div class="target-coin">INJ</div><div class="target-track"><div class="target-fill" id="tgtfill-inj" style="width:0%;background:linear-gradient(90deg,#0082FA,#4FB0FF)"><div class="target-tip" style="background:#4FB0FF"></div></div></div><div class="target-info"><div class="target-pct" id="tgtpct-inj" style="color:#4FB0FF">—</div><div class="target-label">to $9.47 (+15%)</div></div></div>
+    <div class="target-row"><div class="target-coin">KITE</div><div class="target-track"><div class="target-fill" id="tgtfill-kite" style="width: 87%; background: linear-gradient(90deg, rgb(255, 107, 43), rgb(255, 184, 0));"><div class="target-tip" style="background:#FFB800"></div></div></div><div class="target-info"><div class="target-pct" id="tgtpct-kite" style="color:var(--yellow)">87%</div><div class="target-label">to $0.160</div></div></div>
+    <div class="target-row"><div class="target-coin">ADA</div><div class="target-track"><div class="target-fill" id="tgtfill-ada" style="width: 50%; background: linear-gradient(90deg, rgb(0, 51, 173), rgb(74, 111, 227));"><div class="target-tip" style="background:#4A6FE3"></div></div></div><div class="target-info"><div class="target-pct" id="tgtpct-ada" style="color:#4A6FE3">50%</div><div class="target-label">to $0.300</div></div></div>
+    <div class="target-row"><div class="target-coin">NEAR</div><div class="target-track"><div class="target-fill" id="tgtfill-near" style="width: 63%; background: linear-gradient(90deg, rgb(0, 193, 222), rgb(0, 229, 255));"><div class="target-tip" style="background:#00E5FF"></div></div></div><div class="target-info"><div class="target-pct" id="tgtpct-near" style="color:var(--text2)">63%</div><div class="target-label">to buy-in $4.90</div></div></div>
+    <div class="target-row"><div class="target-coin">INJ</div><div class="target-track"><div class="target-fill" id="tgtfill-inj" style="width: 65%; background: linear-gradient(90deg, rgb(0, 130, 250), rgb(79, 176, 255));"><div class="target-tip" style="background:#4FB0FF"></div></div></div><div class="target-info"><div class="target-pct" id="tgtpct-inj" style="color:#4FB0FF">65%</div><div class="target-label">to $9.47 (+15%)</div></div></div>
   </div>
 
   <div class="panel">
@@ -306,7 +306,7 @@ body { padding-bottom: calc(var(--safe-bot) + 16px); }
       <!-- FOMC Minutes Nov 18 -->
       <div style="display:flex;align-items:center;gap:12px">
         <div style="width:44px;height:44px;border-radius:10px;background:rgba(0,201,255,0.08);border:1px solid rgba(0,201,255,0.2);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0">
-          <div style="font-size:13px;font-weight:700;color:var(--accent);font-family:var(--mono);line-height:1" id="daysMinutes">—</div>
+          <div style="font-size:13px;font-weight:700;color:var(--accent);font-family:var(--mono);line-height:1" id="daysMinutes">DONE</div>
           <div style="font-size:8px;color:var(--text2)">DAYS</div>
         </div>
         <div>
@@ -320,7 +320,7 @@ body { padding-bottom: calc(var(--safe-bot) + 16px); }
       <!-- Beige Book Nov 25 -->
       <div style="display:flex;align-items:center;gap:12px">
         <div style="width:44px;height:44px;border-radius:10px;background:rgba(0,201,255,0.08);border:1px solid rgba(0,201,255,0.2);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0">
-          <div style="font-size:13px;font-weight:700;color:var(--accent);font-family:var(--mono);line-height:1" id="daysBeige">—</div>
+          <div style="font-size:13px;font-weight:700;color:var(--accent);font-family:var(--mono);line-height:1" id="daysBeige">DONE</div>
           <div style="font-size:8px;color:var(--text2)">DAYS</div>
         </div>
         <div>
@@ -334,7 +334,7 @@ body { padding-bottom: calc(var(--safe-bot) + 16px); }
       <!-- Fed FOMC Dec 9 -->
       <div style="display:flex;align-items:center;gap:12px">
         <div style="width:44px;height:44px;border-radius:10px;background:rgba(255,80,80,0.08);border:1px solid rgba(255,80,80,0.2);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0">
-          <div style="font-size:13px;font-weight:700;color:#FF6B6B;font-family:var(--mono);line-height:1" id="daysFed">—</div>
+          <div style="font-size:13px;font-weight:700;color:#FF6B6B;font-family:var(--mono);line-height:1" id="daysFed">13</div>
           <div style="font-size:8px;color:var(--text2)">DAYS</div>
         </div>
         <div>
@@ -348,7 +348,7 @@ body { padding-bottom: calc(var(--safe-bot) + 16px); }
       <!-- US CPI Dec 10 -->
       <div style="display:flex;align-items:center;gap:12px">
         <div style="width:44px;height:44px;border-radius:10px;background:rgba(255,184,0,0.08);border:1px solid rgba(255,184,0,0.2);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0">
-          <div style="font-size:13px;font-weight:700;color:var(--yellow);font-family:var(--mono);line-height:1" id="daysCPI3">—</div>
+          <div style="font-size:13px;font-weight:700;color:var(--yellow);font-family:var(--mono);line-height:1" id="daysCPI3">14</div>
           <div style="font-size:8px;color:var(--text2)">DAYS</div>
         </div>
         <div>
@@ -367,7 +367,7 @@ body { padding-bottom: calc(var(--safe-bot) + 16px); }
 <div class="footer">
   <span>⚡ CoinGecko API · live prices · auto-refreshes every 60s</span>
   <span style="display:flex;align-items:center;gap:8px">
-    <span style="background:rgba(0,201,255,0.08);border:1px solid rgba(0,201,255,0.2);border-radius:6px;padding:3px 10px;font-size:10px;color:var(--accent);font-weight:600">🦅 Hawk build · 11 Nov 2026 · 09:55 KL</span>
+    <span style="background:rgba(0,201,255,0.08);border:1px solid rgba(0,201,255,0.2);border-radius:6px;padding:3px 10px;font-size:10px;color:var(--accent);font-weight:600">🦅 Hawk build · 26 Nov 2026 · 13:39 KL · ADA 280</span>
     <span style="font-family:var(--mono);font-size:10px;color:var(--text3)" id="footerTime">—</span>
   </span>
 </div>
@@ -377,7 +377,7 @@ const HOLDINGS = {
   'ripple':         {id:'xrp',   coins:1138,       pDec:4},
   'bitcoin':        {id:'btc',   coins:0.0071761078, pDec:0},
   'binancecoin':    {id:'bnb',   coins:2.59,       pDec:2},
-  'cardano':        {id:'ada',   coins:635,        pDec:5},
+  'cardano':        {id:'ada',   coins:279.99628928, pDec:5},
   'kite-2':         {id:'kite',  coins:680,        pDec:4},
   'near':           {id:'near',  coins:22.20,      pDec:4},
   'injective-protocol': {id:'inj', coins:6.67864942, pDec:3},
@@ -526,5 +526,6 @@ fetchAllPrices();
 startAgeTimer();
 setInterval(fetchAllPrices,60000);
 </script>
+
 
 </body></html>
