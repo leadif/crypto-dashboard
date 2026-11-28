@@ -1,197 +1,156 @@
-<!DOCTYPE html><html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><style rel="stylesheet" type="text/css">@charset "utf-8";
-
-:root { --bg: #0A0E1A; --bg2: #111827; --bg3: #1A2235; --border: #1E2D45; --accent: #00C9FF; --green: #10D980; --red: #FF4757; --yellow: #FFB800; --text: #E8EDF5; --text2: #7B8FAD; --text3: #4A5568; --font: 'Inter',sans-serif; --mono: 'JetBrains Mono',monospace; --safe-top: env(safe-area-inset-top,0px); --safe-bot: env(safe-area-inset-bottom,0px); }
-
-*, ::before, ::after { box-sizing: border-box; margin: 0px; padding: 0px; }
-
-html, body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100%; -webkit-font-smoothing: antialiased; }
-
-body { padding-bottom: calc(var(--safe-bot) + 16px); }
-
-.refresh-bar { position: sticky; top: 0px; z-index: 100; background: rgba(10, 14, 26, 0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: calc(var(--safe-top) + 8px) 16px 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-
-.refresh-bar.stale { border-bottom-color: var(--yellow); }
-
-.refresh-info { display: flex; flex-direction: column; gap: 2px; flex: 1 1 0%; min-width: 0px; }
-
-.refresh-status { font-size: 11px; font-weight: 600; color: var(--accent); display: flex; align-items: center; gap: 5px; }
-
-.refresh-bar.stale .refresh-status { color: var(--yellow); }
-
-.refresh-age { font-size: 10px; color: var(--text2); font-family: var(--mono); }
-
-.stale-warn { display: none; font-size: 10px; color: var(--yellow); font-weight: 500; }
-
-.refresh-bar.stale .stale-warn { display: block; }
-
-.refresh-btn { display: flex; align-items: center; gap: 7px; background: var(--accent); color: rgb(0, 0, 0); border-width: medium; border-style: none; border-color: currentcolor; border-image: none; border-radius: 10px; padding: 9px 16px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: var(--font); white-space: nowrap; flex-shrink: 0; -webkit-tap-highlight-color: rgba(0, 201, 255, 0.3); touch-action: manipulation; appearance: none; transition: opacity 0.15s, transform 0.1s; }
-
-.refresh-btn:active { opacity: 0.8; transform: scale(0.97); }
-
-.refresh-btn:disabled { background: var(--bg3); color: var(--accent); border: 1px solid var(--accent); cursor: not-allowed; }
-
-.refresh-btn svg.spin { animation: 0.6s linear 0s infinite normal none running spin; }
-
-.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: 2s ease 0s infinite normal none running pulse; flex-shrink: 0; }
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.85); }
-}
-
-@keyframes spin {
-  100% { transform: rotate(360deg); }
-}
-
-@keyframes flash-green {
-  0% { background: rgba(16, 217, 128, 0.18); }
-  100% { background: transparent; }
-}
-
-@keyframes flash-red {
-  0% { background: rgba(255, 71, 87, 0.18); }
-  100% { background: transparent; }
-}
-
-.flash-up { animation: 1s ease-out 0s 1 normal none running flash-green; }
-
-.flash-dn { animation: 1s ease-out 0s 1 normal none running flash-red; }
-
-.header { padding: 16px 16px 0px; max-width: 1200px; margin: 0px auto; display: flex; align-items: center; justify-content: space-between; }
-
-.header h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
-
-.header p { font-size: 12px; color: var(--text2); margin-top: 2px; }
-
-.live-pill { display: flex; align-items: center; gap: 6px; background: rgba(0, 201, 255, 0.08); border: 1px solid rgba(0, 201, 255, 0.25); border-radius: 20px; padding: 5px 12px; font-size: 11px; font-weight: 500; color: var(--accent); }
-
-.total-banner { margin: 16px auto 0px; max-width: 1200px; padding: 0px 16px; }
-
-.total-inner { background: linear-gradient(135deg,var(--bg2) 0%,#0D1929 100%); border: 1px solid var(--border); border-radius: 16px; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; position: relative; overflow: hidden; }
-
-.total-inner::before { content: ""; position: absolute; top: -40px; right: -40px; width: 180px; height: 180px; background: radial-gradient(circle, rgba(0, 201, 255, 0.06) 0%, transparent 70%); pointer-events: none; }
-
-.total-label { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
-
-.total-value { font-size: 36px; font-weight: 700; font-family: var(--mono); color: var(--text); letter-spacing: -0.03em; }
-
-.total-delta { font-size: 13px; font-weight: 500; color: var(--green); margin-top: 4px; }
-
-.total-stats { display: flex; gap: 24px; flex-wrap: wrap; }
-
-.stat-item { text-align: right; }
-
-.stat-label { font-size: 11px; color: var(--text2); margin-bottom: 3px; }
-
-.stat-val { font-size: 16px; font-weight: 600; color: var(--text); }
-
-.stat-val.green { color: var(--green); }
-
-.stat-val.accent { color: var(--accent); }
-
-.error-bar { display: none; margin: 8px auto 0px; max-width: 1200px; background: rgba(255, 71, 87, 0.1); border: 1px solid rgba(255, 71, 87, 0.3); border-radius: 8px; padding: 8px 14px; font-size: 12px; color: var(--red); }
-
-.error-bar.visible { display: block; }
-
-.main-grid { max-width: 1200px; margin: 16px auto 0px; padding: 0px 16px; display: grid; grid-template-columns: 1fr; gap: 12px; }
-
-@media (min-width: 900px) {
-  .main-grid { grid-template-columns: 1.2fr 0.8fr; align-items: start; }
-}
-
-.panel { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
-
-.panel-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
-
-.panel-title { font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; }
-
-.panel-badge { font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: rgba(0, 201, 255, 0.1); color: var(--accent); border: 1px solid rgba(0, 201, 255, 0.2); }
-
-.panel-badge.green { background: rgba(16, 217, 128, 0.1); color: var(--green); border-color: rgba(16, 217, 128, 0.2); }
-
-.panel-badge.yellow { background: rgba(255, 184, 0, 0.1); color: var(--yellow); border-color: rgba(255, 184, 0, 0.2); }
-
-.coin-row { padding: 11px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; transition: background 0.15s; }
-
-.coin-row:last-child { border-bottom-width: medium; border-bottom-style: none; border-bottom-color: currentcolor; }
-
-.coin-row:hover { background: rgba(255, 255, 255, 0.016); }
-
-.coin-row.warn { border-left: 3px solid var(--yellow); }
-
-.clogo { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
-
-.cinfo { flex: 1 1 0%; min-width: 0px; }
-
-.cname { font-size: 13px; font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-
-.ctag { font-size: 9px; padding: 1px 5px; border-radius: 4px; font-weight: 600; background: rgba(0, 201, 255, 0.15); color: rgb(0, 201, 255); }
-
-.cwarn { background: rgba(255, 184, 0, 0.15); color: rgb(255, 184, 0); font-size: 9px; padding: 1px 5px; border-radius: 4px; font-weight: 600; }
-
-.cdetail { font-size: 11px; color: var(--text2); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-.cbar { height: 3px; background: var(--bg3); border-radius: 2px; margin-top: 4px; overflow: hidden; }
-
-.cbar-fill { height: 100%; border-radius: 2px; }
-
-.cprice { text-align: right; flex-shrink: 0; min-width: 90px; }
-
-.cval { font-size: 11px; font-weight: 600; color: var(--text2); margin-top: 2px; font-family: var(--mono); }
-
-.cprice-val { font-size: 15px; font-weight: 700; font-family: var(--mono); color: var(--text); line-height: 1.2; }
-
-.cprice-chg { font-size: 11px; font-weight: 600; margin-top: 3px; }
-
-.up { color: var(--green); }
-
-.dn { color: var(--red); }
-
-.nt { color: var(--text2); }
-
-.target-row { padding: 11px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
-
-.target-row:last-child { border-bottom-width: medium; border-bottom-style: none; border-bottom-color: currentcolor; }
-
-.target-coin { font-size: 12px; font-weight: 600; color: var(--text); width: 50px; flex-shrink: 0; }
-
-.target-track { flex: 1 1 0%; height: 6px; background: var(--bg3); border-radius: 3px; position: relative; }
-
-.target-fill { height: 100%; border-radius: 3px; position: relative; transition: width 0.4s; }
-
-.target-tip { position: absolute; right: -1px; top: -4px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--bg2); }
-
-.target-info { text-align: right; flex-shrink: 0; width: 70px; }
-
-.target-pct { font-size: 12px; font-weight: 600; }
-
-.target-label { font-size: 10px; color: var(--text2); margin-top: 1px; }
-
-.sl-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
-
-.sl-bar { width: 60px; height: 4px; background: var(--bg3); border-radius: 2px; overflow: hidden; }
-
-.sl-fill { height: 100%; border-radius: 2px; }
-
-.footer { max-width: 1200px; margin: 12px auto 0px; padding: 0px 16px 8px; font-size: 10px; color: var(--text3); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
-
-::-webkit-scrollbar { width: 4px; }
-
-::-webkit-scrollbar-track { background: var(--bg); }
-
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-
-@media (max-width: 400px) {
-  .total-value { font-size: 28px; }
-  .total-stats { gap: 14px; }
-  .cprice-val { font-size: 13px; }
-  .refresh-btn { padding: 8px 12px; font-size: 11px; }
-}</style>
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fidael's Crypto Dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A0E1A;--bg2:#111827;--bg3:#1A2235;--border:#1E2D45;--accent:#00C9FF;--green:#10D980;--red:#FF4757;--yellow:#FFB800;--purple:#A78BFA;--text:#E8EDF5;--text2:#7B8FAD;--text3:#4A5568;--font:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;--safe-top:env(safe-area-inset-top,0px);--safe-bot:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100%;-webkit-font-smoothing:antialiased}
+body{padding-bottom:calc(var(--safe-bot) + 16px)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
 
+/* refresh bar */
+.refresh-bar{position:sticky;top:0;z-index:100;background:rgba(10,14,26,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:calc(var(--safe-top) + 8px) 16px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.refresh-bar.stale{border-bottom-color:var(--yellow)}
+.refresh-info{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.refresh-status{font-size:11px;font-weight:600;color:var(--accent);display:flex;align-items:center;gap:5px}
+.refresh-bar.stale .refresh-status{color:var(--yellow)}
+.refresh-age{font-size:10px;color:var(--text2);font-family:var(--mono)}
+.stale-warn{display:none;font-size:10px;color:var(--yellow);font-weight:500}
+.refresh-bar.stale .stale-warn{display:block}
+.refresh-btn{display:flex;align-items:center;gap:7px;background:var(--accent);color:#000;border:none;border-radius:10px;padding:9px 16px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font);white-space:nowrap;flex-shrink:0;-webkit-tap-highlight-color:rgba(0,201,255,.3);touch-action:manipulation;-webkit-appearance:none;appearance:none;transition:opacity .15s,transform .1s}
+.refresh-btn:active{opacity:.8;transform:scale(.97)}
+.refresh-btn:disabled{background:var(--bg3);color:var(--accent);border:1px solid var(--accent);cursor:not-allowed}
+.refresh-btn svg.spin{animation:spin .6s linear infinite}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s ease infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.85)}}
+@keyframes spin{100%{transform:rotate(360deg)}}
+@keyframes flash-green{0%{background:rgba(16,217,128,.18)}100%{background:transparent}}
+@keyframes flash-red{0%{background:rgba(255,71,87,.18)}100%{background:transparent}}
+.flash-up{animation:flash-green 1s ease-out}
+.flash-dn{animation:flash-red 1s ease-out}
+
+/* header + total */
+.header{padding:16px 0 0;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.header h1{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.header p{font-size:12px;color:var(--text2);margin-top:2px}
+.live-pill{display:flex;align-items:center;gap:6px;background:rgba(0,201,255,.08);border:1px solid rgba(0,201,255,.25);border-radius:20px;padding:5px 12px;font-size:11px;font-weight:500;color:var(--accent);white-space:nowrap}
+.total-inner{margin-top:16px;background:linear-gradient(135deg,var(--bg2) 0%,#0D1929 100%);border:1px solid var(--border);border-radius:16px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;position:relative;overflow:hidden}
+.total-label{font-size:12px;color:var(--text2);margin-bottom:4px}
+.total-value{font-size:36px;font-weight:700;font-family:var(--mono);letter-spacing:-.03em}
+.total-delta{font-size:13px;font-weight:500;margin-top:4px}
+.total-stats{display:flex;gap:24px;flex-wrap:wrap}
+.stat-item{text-align:right}
+.stat-label{font-size:11px;color:var(--text2);margin-bottom:3px}
+.stat-val{font-size:16px;font-weight:600}
+.stat-val.green{color:var(--green)}.stat-val.accent{color:var(--accent)}
+
+.error-bar{display:none;margin-top:8px;background:rgba(255,71,87,.1);border:1px solid rgba(255,71,87,.3);border-radius:8px;padding:8px 14px;font-size:12px;color:var(--red)}
+.error-bar.visible{display:block}
+.alert-strip{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.alert{border-radius:10px;padding:9px 14px;font-size:12px;line-height:1.45}
+.alert.red{background:rgba(255,71,87,.1);border:1px solid rgba(255,71,87,.35);color:#FFB3BA}
+.alert.yellow{background:rgba(255,184,0,.08);border:1px solid rgba(255,184,0,.3);color:#FFE09A}
+.alert.grey{background:var(--bg2);border:1px solid var(--border);color:var(--text2)}
+.alert strong{color:var(--text)}
+
+.section-label{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* grid */
+.main-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:900px){.main-grid{grid-template-columns:1.2fr .8fr;align-items:start}}
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.panel-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.panel-title{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em}
+.panel-badge{font-size:10px;font-weight:600;padding:3px 8px;border-radius:6px;background:rgba(0,201,255,.1);color:var(--accent);border:1px solid rgba(0,201,255,.2)}
+.panel-badge.green{background:rgba(16,217,128,.1);color:var(--green);border-color:rgba(16,217,128,.2)}
+.panel-badge.yellow{background:rgba(255,184,0,.1);color:var(--yellow);border-color:rgba(255,184,0,.2)}
+.panel-badge.purple{background:rgba(167,139,250,.1);color:var(--purple);border-color:rgba(167,139,250,.25)}
+
+/* coin cards */
+.cards{display:flex;flex-direction:column;gap:10px}
+.coin-card{background:var(--bg2);border:1px solid var(--border);border-left:3px solid var(--border);border-radius:14px;padding:14px 16px;transition:background .15s}
+.coin-card.lvl-red{border-left-color:var(--red)}
+.coin-card.lvl-yellow{border-left-color:var(--yellow)}
+.coin-card.lvl-green{border-left-color:var(--green)}
+.card-head{display:flex;align-items:center;gap:12px}
+.clogo{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;font-weight:700;color:#fff;font-family:var(--mono)}
+.cinfo{flex:1;min-width:0}
+.cname{font-size:14px;font-weight:600;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ctag{font-size:9px;padding:1px 5px;border-radius:4px;font-weight:600;background:rgba(0,201,255,.15);color:var(--accent)}
+.ctag.earn{background:rgba(16,217,128,.15);color:var(--green)}
+.ctag.trade{background:rgba(255,184,0,.15);color:var(--yellow)}
+.cdetail{font-size:11px;color:var(--text2);margin-top:2px}
+.cprice{text-align:right;flex-shrink:0;min-width:90px}
+.cprice-val{font-size:15px;font-weight:700;font-family:var(--mono);line-height:1.2}
+.cprice-chg{font-size:11px;font-weight:600;margin-top:3px}
+.cval{font-size:11px;font-weight:600;color:var(--text2);margin-top:2px;font-family:var(--mono)}
+.up{color:var(--green)}.dn{color:var(--red)}.nt{color:var(--text2)}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:var(--bg3);border-radius:8px;padding:7px 9px;min-width:0}
+.stat-lbl{font-size:9px;color:var(--text2);letter-spacing:.04em;text-transform:uppercase;margin-bottom:3px}
+.stat-v{font-size:12px;font-weight:600;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.live-box{margin-top:10px;border-radius:8px;padding:9px 12px;background:rgba(0,201,255,.05);border:1px solid rgba(0,201,255,.18)}
+.box-title{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px}
+.live-box .box-title{color:var(--accent)}
+.live-line{font-size:11.5px;line-height:1.5;color:var(--text2);display:flex;gap:6px}
+.live-line .dot{flex-shrink:0;width:6px;height:6px;border-radius:50%;margin-top:6px;background:var(--text3)}
+.live-line.red{color:#FFB3BA}.live-line.red .dot{background:var(--red)}
+.live-line.yellow{color:#FFE09A}.live-line.yellow .dot{background:var(--yellow)}
+.live-line.green{color:#A7F3D0}.live-line.green .dot{background:var(--green)}
+.hawk-box{margin-top:8px;border-radius:8px;padding:9px 12px;background:rgba(167,139,250,.06);border:1px solid rgba(167,139,250,.22)}
+.hawk-box .box-title{color:var(--purple)}
+.hawk-text{font-size:11.5px;line-height:1.55;color:var(--text2)}
+.hawk-text strong{color:var(--text)}
+
+/* target tracker */
+.target-row{padding:11px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.target-row:last-child{border-bottom:none}
+.target-coin{font-size:12px;font-weight:600;width:50px;flex-shrink:0}
+.target-track{flex:1;height:6px;background:var(--bg3);border-radius:3px;position:relative}
+.target-fill{height:100%;border-radius:3px;transition:width .4s}
+.target-info{text-align:right;flex-shrink:0;width:84px}
+.target-pct{font-size:12px;font-weight:600}
+.target-label{font-size:10px;color:var(--text2);margin-top:1px}
+
+/* benchmark table */
+.bench-row{display:grid;grid-template-columns:1fr 78px 78px 64px;gap:6px;padding:9px 18px;border-bottom:1px solid var(--border);align-items:center;font-family:var(--mono);font-size:11px}
+.bench-row:last-child{border-bottom:none}
+.bench-row.hdr{background:var(--bg3);font-size:9px;color:var(--text2);letter-spacing:.04em;font-family:var(--font);font-weight:600;text-transform:uppercase}
+.bench-row div:not(:first-child){text-align:right}
+.bench-coin{font-weight:600;font-family:var(--font);font-size:12px}
+.bench-note{padding:10px 18px;font-size:10.5px;color:var(--text2);line-height:1.5;border-top:1px solid var(--border)}
+
+/* events */
+.ev{display:flex;align-items:center;gap:12px}
+.ev-box{width:44px;height:44px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.ev-num{font-size:13px;font-weight:700;font-family:var(--mono);line-height:1}
+.ev-days{font-size:8px;color:var(--text2)}
+.ev-title{font-size:12px;font-weight:600}
+.ev-sub{font-size:11px;color:var(--text2);margin-top:2px}
+.ev-note{font-size:11px;margin-top:2px}
+
+.verdict{margin-top:12px;background:var(--bg2);border:1px solid rgba(167,139,250,.3);border-radius:16px;padding:16px 18px}
+.verdict-title{font-size:11px;font-weight:700;color:var(--purple);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.verdict-text{font-size:12.5px;color:var(--text2);line-height:1.65}
+.verdict-text strong{color:var(--text)}
+
+.legend{margin-top:12px;font-size:10.5px;color:var(--text2);line-height:1.6;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:10px 14px}
+.footer{margin:14px auto 0;font-size:10px;color:var(--text3);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.build-badge{background:rgba(0,201,255,.08);border:1px solid rgba(0,201,255,.2);border-radius:6px;padding:3px 10px;font-size:10px;color:var(--accent);font-weight:600}
+
+@media(max-width:400px){
+  .total-value{font-size:28px}.total-stats{gap:14px}.cprice-val{font-size:13px}
+  .refresh-btn{padding:8px 12px;font-size:11px}
+  .bench-row{grid-template-columns:1fr 66px 66px 56px;padding:9px 12px;font-size:10px}
+}
+</style>
 </head>
 <body>
 
@@ -203,329 +162,431 @@ body { padding-bottom: calc(var(--safe-bot) + 16px); }
     <div class="stale-warn">⚠ Prices over 15 min old — tap Refresh</div>
   </div>
   <button class="refresh-btn" id="refreshBtn">
-    <svg id="refreshIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class=""><path d="M17.65 6.35A7.96 7.96 0 0012 4a8 8 0 00-8 8 8 8 0 008 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18a6 6 0 01-6-6 6 6 0 016-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"></path></svg>
+    <svg id="refreshIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35A7.96 7.96 0 0012 4a8 8 0 00-8 8 8 8 0 008 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18a6 6 0 01-6-6 6 6 0 016-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
     Refresh Prices
   </button>
 </div>
 
+<div class="wrap">
+
 <!-- HEADER -->
 <div class="header">
-  <div><h1>Fidael's Crypto Portfolio</h1><p id="lastUpdated">Updated: 1:39 pm · 26 Nov 2026</p></div>
+  <div><h1>Fidael's Crypto Portfolio</h1><p id="lastUpdated">Prices shown: Hawk build snapshot · 29 Nov 2026 02:57 KL</p></div>
   <div class="live-pill"><div class="live-dot"></div>CoinGecko live</div>
 </div>
 
-<!-- TOTAL BANNER -->
-<div class="total-banner"><div class="total-inner">
+<!-- TOTAL -->
+<div class="total-inner">
   <div>
     <div class="total-label">Total portfolio value</div>
-    <div class="total-value" id="totalValue">$3,228</div>
-    <div class="total-delta" id="totalDelta">7 coins · CoinGecko live ✓</div>
+    <div class="total-value" id="totalValue">—</div>
+    <div class="total-delta nt" id="totalDelta">7 coins · waiting for live prices</div>
   </div>
   <div class="total-stats">
-    <div class="stat-item"><div class="stat-label">Biggest holding</div><div class="stat-val" id="biggestHolding">BNB $1,450</div></div>
+    <div class="stat-item"><div class="stat-label">Biggest holding</div><div class="stat-val" id="biggestHolding">—</div></div>
     <div class="stat-item"><div class="stat-label">On Binance Earn</div><div class="stat-val green">XRP · NEAR 💰</div></div>
-    <div class="stat-item"><div class="stat-label">Next event</div><div class="stat-val accent" id="countdown">in 13d · FOMC Dec 9</div></div>
+    <div class="stat-item"><div class="stat-label">Next event</div><div class="stat-val accent" id="countdown">—</div></div>
   </div>
-</div></div>
+</div>
 
 <div class="error-bar" id="errorBar"></div>
 
-<!-- MAIN GRID -->
+<!-- LIVE ALERTS (rule checks across the whole portfolio) -->
+<div class="alert-strip" id="alertStrip"></div>
+
+<div class="section-label">Your coins · live status + Hawk's notes</div>
+
 <div class="main-grid">
-<div class="panel">
-  <div class="panel-header"><span class="panel-title">Your Holdings</span><span class="panel-badge">7 coins · live</span></div>
 
-  <div class="coin-row" id="row-bnb">
-    <div class="clogo" style="background:#F3BA2F"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M12 2L8.5 5.5 10 7l2-2 2 2 1.5-1.5L12 2zM6.5 8L5 9.5 6.5 11 8 9.5 6.5 8zm11 0L16 9.5l1.5 1.5 1.5-1.5L17.5 8zM12 8l-4 4 4 4 4-4-4-4zm0 2.5L13.5 12 12 13.5 10.5 12 12 10.5zM6.5 13L5 14.5 6.5 16l1.5-1.5L6.5 13zm11 0L16 14.5l1.5 1.5 1.5-1.5L17.5 13zM12 17l-1.5 1.5 1.5 1.5 1.5-1.5L12 17z"></path></svg></div>
-    <div class="cinfo"><div class="cname">BNB <span class="ctag">⚡ live</span></div><div class="cdetail" id="det-bnb">2.59 coins · 44.9%</div><div class="cbar"><div class="cbar-fill" style="width:100%;background:#F3BA2F"></div></div></div>
-    <div class="cprice"><div class="cprice-val" id="val-bnb">$559.91</div><div class="cprice-chg up" id="chg-bnb">▲3.52%</div><div class="cval" id="hval-bnb">$1,450</div></div>
-  </div>
+  <!-- LEFT: coin cards -->
+  <div class="cards" id="cards"></div>
 
-  <div class="coin-row" id="row-xrp">
-    <div class="clogo" style="background:#00aae4"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M7 3L12 8l5-5h3l-6.5 6.5c-.83.83-2.17.83-3 0L4 3h3zm10 18l-5-5-5 5H4l6.5-6.5c.83-.83 2.17-.83 3 0L20 21h-3z"></path></svg></div>
-    <div class="cinfo"><div class="cname">XRP <span class="ctag">⚡ live</span></div><div class="cdetail" id="det-xrp">1,138 coins · Binance Earn 💰</div><div class="cbar"><div class="cbar-fill" style="width:84%;background:#00aae4"></div></div></div>
-    <div class="cprice"><div class="cprice-val" id="val-xrp">$0.9620</div><div class="cprice-chg up" id="chg-xrp">▲5.16%</div><div class="cval" id="hval-xrp">$1,095</div></div>
-  </div>
+  <!-- RIGHT COLUMN -->
+  <div style="display:flex;flex-direction:column;gap:12px">
 
-  <div class="coin-row" id="row-btc">
-    <div class="clogo" style="background:#F7931A"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M14.5 10.17c.34-.2.58-.53.58-.97 0-.9-.72-1.2-1.83-1.2H11v2.4h2.25c.5 0 1-.06 1.25-.23zm.25 2.46c0-.97-.72-1.33-1.92-1.33H11v2.7h1.83c1.3 0 1.92-.5 1.92-1.37zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm2.38 11.45c0 1.4-1.07 2.05-2.63 2.05H9.5v2h-1v-2H7.5v-7h1v-2h1.5v2h2.75c1.5 0 2.38.72 2.38 2 0 .65-.3 1.15-.75 1.47.67.33 1 .9 1 1.48z"></path></svg></div>
-    <div class="cinfo"><div class="cname">Bitcoin (BTC) <span class="ctag">⚡ live</span></div><div class="cdetail" id="det-btc">0.00718 coins · 13.5%</div><div class="cbar"><div class="cbar-fill" style="width:27%;background:#F7931A"></div></div></div>
-    <div class="cprice"><div class="cprice-val" id="val-btc">$60,942</div><div class="cprice-chg up" id="chg-btc">▲3.33%</div><div class="cval" id="hval-btc">$437.33</div></div>
-  </div>
-
-  <div class="coin-row" id="row-ada">
-    <div class="clogo" style="background:#0033AD"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="4" r="1.5"></circle><circle cx="12" cy="20" r="1.5"></circle><circle cx="4" cy="8" r="1.5"></circle><circle cx="20" cy="8" r="1.5"></circle><circle cx="4" cy="16" r="1.5"></circle><circle cx="20" cy="16" r="1.5"></circle><circle cx="7" cy="6" r="1"></circle><circle cx="17" cy="6" r="1"></circle><circle cx="7" cy="18" r="1"></circle><circle cx="17" cy="18" r="1"></circle><circle cx="12" cy="12" r="2"></circle></svg></div>
-    <div class="cinfo"><div class="cname">Cardano (ADA) <span class="ctag">⚡ live</span></div><div class="cdetail" id="det-ada">280.00 coins · Sell 140@$0.30</div><div class="cbar"><div class="cbar-fill" style="width:4%;background:#0033AD"></div></div></div>
-    <div class="cprice"><div class="cprice-val" id="val-ada">$0.14953</div><div class="cprice-chg up" id="chg-ada">▲4.98%</div><div class="cval" id="hval-ada">$41.87</div></div>
-  </div>
-
-  <div class="coin-row" id="row-kite">
-    <div class="clogo" style="background:#FF6B2B"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 2L4 12l8 10 8-10L12 2zm0 3.5L17.5 12 12 18.5 6.5 12 12 5.5z"></path></svg></div>
-    <div class="cinfo"><div class="cname">KITE <span class="ctag">⚡ live</span></div><div class="cdetail" id="det-kite">680 coins · Sell 340@$0.160 · 340@$0.170</div><div class="cbar"><div class="cbar-fill" style="width:3%;background:#FF6B2B"></div></div></div>
-    <div class="cprice"><div class="cprice-val" id="val-kite">$0.1387</div><div class="cprice-chg dn" id="chg-kite">▼1.46%</div><div class="cval" id="hval-kite">$94.29</div></div>
-  </div>
-
-  <div class="coin-row" id="row-near">
-    <div class="clogo" style="background:#00C1DE"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M5 5h3.5l5 7.5V5H17v14h-3.5l-5-7.5V19H5V5z"></path></svg></div>
-    <div class="cinfo"><div class="cname">NEAR Protocol (NEAR) <span class="ctag">⚡ live</span></div><div class="cdetail" id="det-near">22.20 coins · buy-in $4.90 · Binance Earn 💰</div><div class="cbar"><div class="cbar-fill" style="width:1.5%;background:#00C1DE"></div></div></div>
-    <div class="cprice"><div class="cprice-val" id="val-near">$3.0900</div><div class="cprice-chg up" id="chg-near">▲8.00%</div><div class="cval" id="hval-near">$68.60</div></div>
-  </div>
-
-  <div class="coin-row" id="row-inj">
-    <div class="clogo" style="background:#0082FA"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 3c-1.2 2.6-3.4 4.8-6 6 2.6 1.2 4.8 3.4 6 6 1.2-2.6 3.4-4.8 6-6-2.6-1.2-4.8-3.4-6-6zm0 4.2c.6 1 1.5 1.9 2.5 2.5-1 .6-1.9 1.5-2.5 2.5-.6-1-1.5-1.9-2.5-2.5 1-.6 1.9-1.5 2.5-2.5zM12 17.5l-2 3.5h4l-2-3.5z"></path></svg></div>
-    <div class="cinfo"><div class="cname">Injective (INJ) <span class="ctag">⚡ live</span> <span class="cwarn">trade</span></div><div class="cdetail" id="det-inj">6.679 coins · buy-in ~$8.23 · Sell half@$9.47 · rest@$10.29</div><div class="cbar"><div class="cbar-fill" style="width:3%;background:#0082FA"></div></div></div>
-    <div class="cprice"><div class="cprice-val" id="val-inj">$6.160</div><div class="cprice-chg up" id="chg-inj">▲6.81%</div><div class="cval" id="hval-inj">$41.14</div></div>
-  </div>
-
-</div><!-- end holdings -->
-
-<!-- RIGHT COLUMN -->
-<div style="display:flex;flex-direction:column;gap:12px">
-
-  <div class="panel">
-    <div class="panel-header"><span class="panel-title">Target Tracker</span><span class="panel-badge green">Active</span></div>
-    <div class="target-row"><div class="target-coin">KITE</div><div class="target-track"><div class="target-fill" id="tgtfill-kite" style="width: 87%; background: linear-gradient(90deg, rgb(255, 107, 43), rgb(255, 184, 0));"><div class="target-tip" style="background:#FFB800"></div></div></div><div class="target-info"><div class="target-pct" id="tgtpct-kite" style="color:var(--yellow)">87%</div><div class="target-label">to $0.160</div></div></div>
-    <div class="target-row"><div class="target-coin">ADA</div><div class="target-track"><div class="target-fill" id="tgtfill-ada" style="width: 50%; background: linear-gradient(90deg, rgb(0, 51, 173), rgb(74, 111, 227));"><div class="target-tip" style="background:#4A6FE3"></div></div></div><div class="target-info"><div class="target-pct" id="tgtpct-ada" style="color:#4A6FE3">50%</div><div class="target-label">to $0.300</div></div></div>
-    <div class="target-row"><div class="target-coin">NEAR</div><div class="target-track"><div class="target-fill" id="tgtfill-near" style="width: 63%; background: linear-gradient(90deg, rgb(0, 193, 222), rgb(0, 229, 255));"><div class="target-tip" style="background:#00E5FF"></div></div></div><div class="target-info"><div class="target-pct" id="tgtpct-near" style="color:var(--text2)">63%</div><div class="target-label">to buy-in $4.90</div></div></div>
-    <div class="target-row"><div class="target-coin">INJ</div><div class="target-track"><div class="target-fill" id="tgtfill-inj" style="width: 65%; background: linear-gradient(90deg, rgb(0, 130, 250), rgb(79, 176, 255));"><div class="target-tip" style="background:#4FB0FF"></div></div></div><div class="target-info"><div class="target-pct" id="tgtpct-inj" style="color:#4FB0FF">65%</div><div class="target-label">to $9.47 (+15%)</div></div></div>
-  </div>
-
-  <div class="panel">
-    <div class="panel-header"><span class="panel-title">Stop Losses</span><span class="panel-badge yellow">INJ $7.58</span></div>
-    <div style="padding:12px 18px;display:flex;flex-direction:column;gap:10px">
-      <div class="sl-row"><span style="color:var(--text);width:50px">INJ</span><div style="display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end"><span style="color:var(--yellow);font-family:var(--mono);font-size:12px">$7.58</span><div class="sl-bar"><div class="sl-fill" style="width:92%;background:var(--yellow)"></div></div><span style="color:var(--yellow);font-size:11px;width:50px">-8%</span></div></div>
-      <div class="sl-row"><span style="color:var(--text2);width:50px">KITE</span><div style="display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end"><span style="color:var(--text2);font-family:var(--mono);font-size:12px">None</span><div class="sl-bar"><div class="sl-fill" style="width:5%;background:var(--text2)"></div></div><span style="color:var(--text2);font-size:11px;width:50px">Holding</span></div></div>
-      <div class="sl-row"><span style="color:var(--text2);width:50px">NEAR</span><div style="display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end"><span style="color:var(--text2);font-family:var(--mono);font-size:12px">None</span><div class="sl-bar"><div class="sl-fill" style="width:5%;background:var(--text2)"></div></div><span style="color:var(--text2);font-size:11px;width:50px">In Earn</span></div></div>
+    <div class="panel">
+      <div class="panel-header"><span class="panel-title">Target Tracker</span><span class="panel-badge green">Live</span></div>
+      <div id="targetTracker"></div>
     </div>
-  </div>
 
-  <div class="panel">
-    <div class="panel-header"><span class="panel-title">Market Events</span><span class="panel-badge yellow">Watch</span></div>
-    <div style="padding:14px 18px;display:flex;flex-direction:column;gap:12px">
-
-      <!-- FOMC Minutes Nov 18 -->
-      <div style="display:flex;align-items:center;gap:12px">
-        <div style="width:44px;height:44px;border-radius:10px;background:rgba(0,201,255,0.08);border:1px solid rgba(0,201,255,0.2);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0">
-          <div style="font-size:13px;font-weight:700;color:var(--accent);font-family:var(--mono);line-height:1" id="daysMinutes">DONE</div>
-          <div style="font-size:8px;color:var(--text2)">DAYS</div>
-        </div>
-        <div>
-          <div style="font-size:12px;font-weight:600;color:var(--text)">FOMC Minutes 📄</div>
-          <div style="font-size:11px;color:var(--text2);margin-top:2px">Nov 18 · Oct meeting minutes · 2pm ET (Nov 19 · 3am KL)</div>
-          <div style="font-size:11px;color:var(--accent);margin-top:2px">How many members already wanted a hike</div>
-        </div>
-      </div>
-      <div style="height:1px;background:var(--border)"></div>
-
-      <!-- Beige Book Nov 25 -->
-      <div style="display:flex;align-items:center;gap:12px">
-        <div style="width:44px;height:44px;border-radius:10px;background:rgba(0,201,255,0.08);border:1px solid rgba(0,201,255,0.2);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0">
-          <div style="font-size:13px;font-weight:700;color:var(--accent);font-family:var(--mono);line-height:1" id="daysBeige">DONE</div>
-          <div style="font-size:8px;color:var(--text2)">DAYS</div>
-        </div>
-        <div>
-          <div style="font-size:12px;font-weight:600;color:var(--text)">Fed Beige Book 📘</div>
-          <div style="font-size:11px;color:var(--text2);margin-top:2px">Nov 25 · regional economy report · 2pm ET (Nov 26 · 3am KL)</div>
-          <div style="font-size:11px;color:var(--accent);margin-top:2px">Lower impact · sets tone before Dec FOMC</div>
-        </div>
-      </div>
-      <div style="height:1px;background:var(--border)"></div>
-
-      <!-- Fed FOMC Dec 9 -->
-      <div style="display:flex;align-items:center;gap:12px">
-        <div style="width:44px;height:44px;border-radius:10px;background:rgba(255,80,80,0.08);border:1px solid rgba(255,80,80,0.2);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0">
-          <div style="font-size:13px;font-weight:700;color:#FF6B6B;font-family:var(--mono);line-height:1" id="daysFed">13</div>
-          <div style="font-size:8px;color:var(--text2)">DAYS</div>
-        </div>
-        <div>
-          <div style="font-size:12px;font-weight:600;color:var(--text)">FOMC Rate Decision 🏦</div>
-          <div style="font-size:11px;color:var(--text2);margin-top:2px">Dec 9 · Fed interest rate call · 2pm ET (Dec 10 · 3am KL)</div>
-          <div style="font-size:11px;color:#FF6B6B;margin-top:2px">25bp hike ~85–89% priced · surprise hold = relief · 50bp = more pain</div>
-        </div>
-      </div>
-      <div style="height:1px;background:var(--border)"></div>
-
-      <!-- US CPI Dec 10 -->
-      <div style="display:flex;align-items:center;gap:12px">
-        <div style="width:44px;height:44px;border-radius:10px;background:rgba(255,184,0,0.08);border:1px solid rgba(255,184,0,0.2);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0">
-          <div style="font-size:13px;font-weight:700;color:var(--yellow);font-family:var(--mono);line-height:1" id="daysCPI3">14</div>
-          <div style="font-size:8px;color:var(--text2)">DAYS</div>
-        </div>
-        <div>
-          <div style="font-size:12px;font-weight:600;color:var(--text)">US CPI Report 🇺🇸</div>
-          <div style="font-size:11px;color:var(--text2);margin-top:2px">Dec 10 · Nov inflation data · 8:30am ET (9:30pm KL)</div>
-          <div style="font-size:11px;color:var(--yellow);margin-top:2px">Lands the day after the Fed · no buys before it</div>
-        </div>
-      </div>
-
+    <div class="panel">
+      <div class="panel-header"><span class="panel-title">Benchmark</span><span class="panel-badge purple">vs Hawk build</span></div>
+      <div class="bench-row hdr"><div>Coin</div><div>6 Oct</div><div>29 Nov</div><div>Since</div></div>
+      <div id="benchRows"></div>
+      <div class="bench-note"><strong style="color:var(--text)">6 Oct</strong> = TOKEN2049 Day 1 price. <strong style="color:var(--text)">29 Nov</strong> = price when Hawk built this page (02:57 KL). <strong style="color:var(--text)">Since</strong> = live change from the 29 Nov price. NEAR and INJ weren't held on 6 Oct.</div>
     </div>
-  </div>
 
-</div><!-- end right column -->
-</div><!-- end main grid -->
+    <div class="panel">
+      <div class="panel-header"><span class="panel-title">Market Events</span><span class="panel-badge yellow">Watch</span></div>
+      <div style="padding:14px 18px;display:flex;flex-direction:column;gap:12px">
+        <div class="ev">
+          <div class="ev-box" style="background:rgba(255,80,80,.08);border:1px solid rgba(255,80,80,.2)"><div class="ev-num" style="color:#FF6B6B" id="daysFed">—</div><div class="ev-days">DAYS</div></div>
+          <div><div class="ev-title">FOMC Rate Decision 🏦</div><div class="ev-sub">Dec 9 · 2pm ET (Dec 10 · 3am KL)</div><div class="ev-note" style="color:#FF6B6B">25bp hike mostly priced · surprise hold = relief · 50bp = more pain</div></div>
+        </div>
+        <div style="height:1px;background:var(--border)"></div>
+        <div class="ev">
+          <div class="ev-box" style="background:rgba(255,184,0,.08);border:1px solid rgba(255,184,0,.2)"><div class="ev-num" style="color:var(--yellow)" id="daysCPI">—</div><div class="ev-days">DAYS</div></div>
+          <div><div class="ev-title">US CPI Report 🇺🇸</div><div class="ev-sub">Dec 10 · Nov inflation · 8:30am ET (9:30pm KL)</div><div class="ev-note" style="color:var(--yellow)">Lands the day after the Fed · no buys before it</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- HAWK'S VERDICT (written note, dated) -->
+<div class="verdict">
+  <div class="verdict-title">🦅 Hawk's verdict · 29 Nov 2026</div>
+  <div class="verdict-text">
+    The market is still weak: most of your coins are down 25–35% over 30 days, and the past week has been flat. <strong>KITE is the exception</strong>, up about 24% in 30 days.<br><br>
+    The number that matters most right now is <strong>BTC against $58,600</strong>. At this build it was about $59,400, only around 1.4% above the line. If BTC has a daily close below it, your rule says sell 25% of BNB and XRP. The status lines on the BNB, XRP and BTC cards track this live.<br><br>
+    With the Fed on 10 Dec and CPI the same night, <strong>no new buys until after CPI</strong>. This is a holding game, as you decided, so no panic selling. If a live status line turns red, come back for a check-in.
+  </div>
+</div>
+
+<div class="legend">
+  <strong style="color:var(--accent)">🔄 Live</strong> lines are worked out by the page from the prices on every refresh, using your trading rules.
+  <strong style="color:var(--purple)">🦅 Hawk</strong> notes are written by Hawk and carry the date they were written. They only change when you buy, sell, or ask Hawk to refresh them. If the two disagree, that's your cue for a check-in.
+</div>
 
 <div class="footer">
-  <span>⚡ CoinGecko API · live prices · auto-refreshes every 60s</span>
+  <span id="sourceText">⚡ CoinGecko API · live prices · auto-refreshes every 60s</span>
   <span style="display:flex;align-items:center;gap:8px">
-    <span style="background:rgba(0,201,255,0.08);border:1px solid rgba(0,201,255,0.2);border-radius:6px;padding:3px 10px;font-size:10px;color:var(--accent);font-weight:600">🦅 Hawk build · 26 Nov 2026 · 13:39 KL · ADA 280</span>
+    <span class="build-badge">🦅 Hawk build · 29 Nov 2026 · 02:57 KL · v2 merged</span>
     <span style="font-family:var(--mono);font-size:10px;color:var(--text3)" id="footerTime">—</span>
   </span>
 </div>
 
+</div><!-- /wrap -->
+
 <script>
-const HOLDINGS = {
-  'ripple':         {id:'xrp',   coins:1138,       pDec:4},
-  'bitcoin':        {id:'btc',   coins:0.0071761078, pDec:0},
-  'binancecoin':    {id:'bnb',   coins:2.59,       pDec:2},
-  'cardano':        {id:'ada',   coins:279.99628928, pDec:5},
-  'kite-2':         {id:'kite',  coins:680,        pDec:4},
-  'near':           {id:'near',  coins:22.20,      pDec:4},
-  'injective-protocol': {id:'inj', coins:6.67864942, pDec:3},
-};
+/* ================================================================
+   PORTFOLIO SETTINGS — Hawk edits this block when holdings change
+   bench  = price at Hawk build (29 Nov 2026 02:57 KL, CoinMarketCap)
+   oct6   = TOKEN2049 Day 1 price (6 Oct 2026), null if not held
+   ================================================================ */
+const BUILD_LABEL = '29 Nov';
+const BTC_RULE_LINE = 58600;   // daily close below → sell 25% of BNB & XRP
 
-// Sell / reference targets for the Target Tracker (progress = price ÷ target)
-const TARGETS = { kite:0.160, ada:0.300, near:4.90, inj:9.47 };
+const COINS = [
+  {cg:'binancecoin', id:'bnb', sym:'BNB', name:'BNB', color:'#F3BA2F', coins:2.59, dec:2,
+   tags:['Long hold'], entry:null, stop:null, targets:[], rule:'btc', earn:false,
+   bench:552.13, oct6:780.97,
+   note:"Your biggest holding by far. Flat this week (+0.9%) after a 26% slide over 30 days. <strong>No trading stop</strong>: it's a long hold. The one rule that applies is the BTC $58.6K line. If BTC closes a day below it, sell 25% (about 0.65 BNB) and park it in USDT."},
+  {cg:'ripple', id:'xrp', sym:'XRP', name:'XRP', color:'#00AAE4', coins:1138, dec:4,
+   tags:['Earn'], entry:null, stop:null, targets:[], rule:'btc', earn:true,
+   bench:0.9385, oct6:1.4948,
+   note:"Sitting in Binance Earn, long hold, no target. Down about 27% in 30 days and roughly flat this week. Same BTC $58.6K rule as BNB: sell 25% (about 285 XRP) on a daily close below it. Otherwise just leave it earning."},
+  {cg:'bitcoin', id:'btc', sym:'BTC', name:'Bitcoin', color:'#F7931A', coins:0.0071761078, dec:0,
+   tags:['Core'], entry:null, stop:null, targets:[], rule:'btcline', earn:false,
+   bench:59431, oct6:85435,
+   note:"BTC sets the mood for every other coin here. Altcoins tend to fall about twice as much as BTC on risk-off days. At $59.4K it's sitting just above your <strong>$58.6K rule line</strong>. Daily closes are at 8am KL, so that's the time to check. Expect bigger swings around the Fed on 10 Dec."},
+  {cg:'cardano', id:'ada', sym:'ADA', name:'Cardano', color:'#0033AD', coins:279.99628928, dec:5,
+   tags:['Trade'], entry:0.2104, stop:null, targets:[{p:0.300,label:'Sell 140'}], rule:null, earn:false,
+   bench:0.14495, oct6:0.26557,
+   note:"You sold part on 26 Nov for cash, leaving about 280 ADA. It's below your $0.2104 buy-in, and the $0.30 sell is about double today's price, so treat that order as a long-range target. <strong>No averaging down.</strong> Hold and let it sit."},
+  {cg:'kite-2', id:'kite', sym:'KITE', name:'KITE', color:'#FF6B2B', coins:680, dec:4,
+   tags:['Trade'], entry:0.108, stop:null, targets:[{p:0.160,label:'Sell 340'},{p:0.170,label:'Sell 340'}], rule:null, earn:false,
+   bench:0.1391, oct6:0.1441,
+   note:"<strong>Your strongest coin</strong>: up about 24% in 30 days while the market fell, and still in profit against your $0.108 buy-in. You removed the stop on purpose to hold for a better exit. Keep the 340 @ $0.160 and 340 @ $0.170 sell orders live on Binance."},
+  {cg:'near', id:'near', sym:'NEAR', name:'NEAR Protocol', color:'#00C1DE', coins:22.20, dec:4,
+   tags:['Earn'], entry:4.90, stop:null, targets:[{p:4.90,label:'Back to buy-in'}], rule:null, earn:true,
+   bench:2.9451, oct6:null,
+   note:"In Earn with no stop, by your choice. It's down about 40% from the $4.90 buy-in, so this is now a long hold, not a trade. The tracker shows how far it is from getting back to buy-in. Don't add more until it holds a clear base."},
+  {cg:'injective-protocol', id:'inj', sym:'INJ', name:'Injective', color:'#0082FA', coins:6.67864942, dec:3,
+   tags:['Trade'], entry:8.23, stop:7.58, targets:[{p:9.47,label:'Sell half'},{p:10.29,label:'Sell rest'}], rule:null, earn:false,
+   bench:6.2268, oct6:null,
+   note:"Still below the $7.58 stop. You chose to hold it as a waiting game, so the red status line is expected. <strong>Don't buy more on the way down.</strong> If it gets back above $7.58, consider putting a real stop under it again."},
+];
 
-const CG_URL = 'https://api.coingecko.com/api/v3/simple/price?ids=' +
-  Object.keys(HOLDINGS).join(',') + '&vs_currencies=usd&include_24hr_change=true';
+const EVENTS = [
+  {id:'daysFed', date:'2026-12-10T03:00:00+08:00', label:'FOMC Dec 9'},
+  {id:'daysCPI', date:'2026-12-10T21:30:00+08:00', label:'CPI Dec 10'},
+];
+const BLACKOUT_DAYS = 7;   // "no new buys in the days before FOMC or CPI"
 
-let lastFetch=null, ageInterval=null;
+/* ================================================================ */
 
-function flash(id,dir){
-  const r=document.getElementById('row-'+id);
-  if(!r)return;
-  r.classList.remove('flash-up','flash-dn');
-  void r.offsetWidth;
-  r.classList.add(dir==='up'?'flash-up':'flash-dn');
-}
+const IDS = COINS.map(c=>c.cg).join(',');
+const CG_MARKETS = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids='+IDS+'&price_change_percentage=24h,7d&per_page=50';
+const CG_SIMPLE  = 'https://api.coingecko.com/api/v3/simple/price?ids='+IDS+'&vs_currencies=usd&include_24hr_change=true';
 
+let lastFetch=null, ageInterval=null, isLive=false;
+const lastPrice={};
+
+/* ---------- helpers ---------- */
 function fmt(p,dec){
+  if(p==null||isNaN(p)) return '—';
   if(p>=1000) return '$'+p.toLocaleString('en',{maximumFractionDigits:0});
-  if(p>=1)    return '$'+p.toFixed(dec||2);
+  if(p>=1)    return '$'+p.toFixed(dec!=null&&dec>0?dec:2);
   return '$'+p.toFixed(dec||5);
 }
+function money(v){ return v>=1000?'$'+v.toLocaleString('en',{maximumFractionDigits:0}):'$'+v.toFixed(2); }
+function pct(x,d){ d=d==null?1:d; return (x>=0?'+':'−')+Math.abs(x).toFixed(d)+'%'; }
+function cls(x){ return x>0?'up':(x<0?'dn':'nt'); }
+function esc(s){ return String(s); }
 
-function updateTarget(id,price){
-  const t=TARGETS[id]; if(!t)return;
-  const pct=Math.max(0,Math.min(100,price/t*100));
-  const f=document.getElementById('tgtfill-'+id), p=document.getElementById('tgtpct-'+id);
-  if(f) f.style.width=pct.toFixed(0)+'%';
-  if(p) p.textContent=pct.toFixed(0)+'%';
+/* ---------- build the cards once ---------- */
+function buildCards(){
+  const box=document.getElementById('cards');
+  box.innerHTML=COINS.map(c=>{
+    const tags=c.tags.map(t=>'<span class="ctag'+(t==='Earn'?' earn':t==='Trade'?' trade':'')+'">'+(t==='Earn'?'Earn 💰':t)+'</span>').join(' ');
+    const detail=(c.coins>=100?c.coins.toLocaleString('en',{maximumFractionDigits:2}):(+c.coins.toPrecision(4)))+' coins'+(c.entry?' · buy-in '+fmt(c.entry,c.dec):'');
+    return `
+    <div class="coin-card" id="card-${c.id}">
+      <div class="card-head">
+        <div class="clogo" style="background:${c.color}">${c.sym.slice(0,3)}</div>
+        <div class="cinfo"><div class="cname">${c.name} ${tags}</div><div class="cdetail" id="det-${c.id}">${detail}</div></div>
+        <div class="cprice"><div class="cprice-val" id="val-${c.id}">—</div><div class="cprice-chg nt" id="chg-${c.id}">—</div><div class="cval" id="hval-${c.id}">—</div></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-lbl">${c.entry?'vs buy-in':'7 days'}</div><div class="stat-v" id="s1-${c.id}">—</div></div>
+        <div class="stat"><div class="stat-lbl">${c.stop?'Stop':(c.targets.length?'Next target':'24h range')}</div><div class="stat-v" id="s2-${c.id}">—</div></div>
+        <div class="stat"><div class="stat-lbl">vs ${BUILD_LABEL}</div><div class="stat-v" id="s3-${c.id}">—</div></div>
+      </div>
+      <div class="live-box"><div class="box-title">🔄 Live status</div><div id="live-${c.id}"><div class="live-line"><span class="dot"></span><span>Waiting for live prices…</span></div></div></div>
+      <div class="hawk-box"><div class="box-title">🦅 Hawk · ${BUILD_LABEL}</div><div class="hawk-text">${c.note}</div></div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('targetTracker').innerHTML=COINS.filter(c=>c.targets.length).map(c=>`
+    <div class="target-row"><div class="target-coin">${c.sym}</div>
+      <div class="target-track"><div class="target-fill" id="tgtfill-${c.id}" style="width:0%;background:${c.color}"></div></div>
+      <div class="target-info"><div class="target-pct" id="tgtpct-${c.id}">—</div><div class="target-label" id="tgtlbl-${c.id}">to ${fmt(c.targets[0].p,c.dec)}</div></div>
+    </div>`).join('');
+
+  document.getElementById('benchRows').innerHTML=COINS.map(c=>`
+    <div class="bench-row"><div class="bench-coin">${c.sym}</div>
+      <div class="nt">${c.oct6!=null?fmt(c.oct6,c.dec):'—'}</div>
+      <div>${fmt(c.bench,c.dec)}</div>
+      <div id="bsince-${c.id}" class="nt">—</div></div>`).join('');
+}
+
+/* ---------- live rule checks for one coin ---------- */
+function liveLines(c,d,ctx){
+  const L=[]; const p=d.price;
+  // stop
+  if(c.stop){
+    if(p<c.stop) L.push(['red','Below your '+fmt(c.stop,c.dec)+' stop ('+pct((p/c.stop-1)*100)+'). You chose to hold. Don\'t average down.']);
+    else { const gap=(p/c.stop-1)*100; L.push([gap<5?'yellow':'grey',(gap<5?'Only ':'')+gap.toFixed(1)+'% above the '+fmt(c.stop,c.dec)+' stop.']); }
+  }
+  // targets
+  if(c.targets.length){
+    const next=c.targets.find(t=>t.p>p);
+    if(!next) L.push(['green','Above all targets. Check on Binance that your sell orders filled.']);
+    else{
+      const away=(next.p/p-1)*100;
+      if(away<=7) L.push(['yellow','🎯 '+away.toFixed(1)+'% from '+fmt(next.p,c.dec)+' ('+next.label+'). Confirm your limit order is active on Binance.']);
+      else L.push(['grey','Next target '+fmt(next.p,c.dec)+' ('+next.label+') is '+away.toFixed(1)+'% away.']);
+    }
+  }
+  // entry P&L
+  if(c.entry){
+    const pl=(p/c.entry-1)*100;
+    L.push([pl>=0?'green':'grey',(pl>=0?'In profit: ':'Below buy-in: ')+pct(pl)+' vs '+fmt(c.entry,c.dec)+'.']);
+  }
+  // today's move
+  if(d.chg24!=null){
+    if(d.chg24>=30) L.push(['yellow','Up '+d.chg24.toFixed(1)+'% today. Rule: never buy a coin that\'s already up 30%+ on the day.']);
+    else if(d.chg24<=-5) L.push(['yellow','Red day ('+pct(d.chg24)+'). No new buys today.']);
+  }
+  // pullback from 24h high
+  if(d.high&&p<d.high*0.97) L.push(['grey','Down '+((1-p/d.high)*100).toFixed(1)+'% from the 24h high of '+fmt(d.high,c.dec)+'.']);
+  else if(d.low&&p<=d.low*1.01) L.push(['grey','Trading near the 24h low of '+fmt(d.low,c.dec)+'.']);
+  // 7-day ranking
+  if(ctx.best===c.id) L.push(['green','Best 7-day performer in your portfolio ('+pct(d.chg7)+').']);
+  else if(ctx.worst===c.id) L.push(['grey','Weakest 7 days in your portfolio ('+pct(d.chg7)+').']);
+  // BTC rule
+  if((c.rule==='btc'||c.rule==='btcline')&&ctx.btc){
+    const g=(ctx.btc/BTC_RULE_LINE-1)*100;
+    const who=c.rule==='btc'?'sell 25% of '+c.sym:'sell 25% of BNB & XRP';
+    if(g<0) L.push(['red','BTC is below $58.6K. If the daily close (8am KL) is below it, your rule says '+who+'.']);
+    else if(g<3) L.push(['yellow','BTC is only '+g.toFixed(1)+'% above the $58.6K rule line. Watch the 8am KL daily close.']);
+    else L.push(['grey','BTC is '+g.toFixed(1)+'% above the $58.6K rule line.']);
+  }
+  if(c.earn) L.push(['grey','In Binance Earn 💰 · no trading stop (long hold).']);
+  if(!L.length) L.push(['grey','Holding. No action needed.']);
+  return L;
+}
+
+/* ---------- render everything from a price map ---------- */
+function render(map,live){
+  let total=0,benchTotal=0,big=null;
+  const vals={};
+  COINS.forEach(c=>{const d=map[c.id]; if(d){vals[c.id]=c.coins*d.price; total+=vals[c.id];} benchTotal+=c.coins*c.bench;});
+  COINS.forEach(c=>{ if(vals[c.id]!=null&&(!big||vals[c.id]>vals[big.id])) big=c; });
+
+  // 7-day ranking
+  const ranked=COINS.filter(c=>map[c.id]&&map[c.id].chg7!=null).sort((a,b)=>map[b.id].chg7-map[a.id].chg7);
+  const ctx={btc:map.btc?map.btc.price:null,best:ranked.length>1?ranked[0].id:null,worst:ranked.length>1?ranked[ranked.length-1].id:null};
+
+  let worstLvl={};
+  COINS.forEach(c=>{
+    const d=map[c.id]; if(!d) return;
+    const p=d.price;
+    const valEl=document.getElementById('val-'+c.id);
+    if(live&&lastPrice[c.id]!=null&&p!==lastPrice[c.id]){
+      const card=document.getElementById('card-'+c.id);
+      card.classList.remove('flash-up','flash-dn'); void card.offsetWidth;
+      card.classList.add(p>lastPrice[c.id]?'flash-up':'flash-dn');
+    }
+    if(live) lastPrice[c.id]=p;
+    valEl.textContent=fmt(p,c.dec);
+    const chgEl=document.getElementById('chg-'+c.id);
+    if(d.chg24!=null){chgEl.textContent=(d.chg24>=0?'▲':'▼')+Math.abs(d.chg24).toFixed(2)+'%';chgEl.className='cprice-chg '+cls(d.chg24);}
+    else{chgEl.textContent='—';chgEl.className='cprice-chg nt';}
+    document.getElementById('hval-'+c.id).textContent=money(vals[c.id])+(total?' · '+(vals[c.id]/total*100).toFixed(1)+'%':'');
+
+    // stats
+    const s1=document.getElementById('s1-'+c.id), s2=document.getElementById('s2-'+c.id), s3=document.getElementById('s3-'+c.id);
+    if(c.entry){const pl=(p/c.entry-1)*100; s1.textContent=pct(pl); s1.className='stat-v '+cls(pl);}
+    else if(d.chg7!=null){s1.textContent=pct(d.chg7); s1.className='stat-v '+cls(d.chg7);}
+    else {s1.textContent='—'; s1.className='stat-v nt';}
+    if(c.stop){s2.textContent=fmt(c.stop,c.dec); s2.className='stat-v '+(p<c.stop?'dn':'nt');}
+    else if(c.targets.length){const n=c.targets.find(t=>t.p>p); s2.textContent=n?fmt(n.p,c.dec):'All hit ✓'; s2.className='stat-v '+(n?'nt':'up');}
+    else if(d.high&&d.low){s2.textContent=fmt(d.low,c.dec)+'–'+fmt(d.high,c.dec).replace('$',''); s2.className='stat-v nt';}
+    else {s2.textContent='—'; s2.className='stat-v nt';}
+    const since=(p/c.bench-1)*100;
+    s3.textContent=live?pct(since):'build price'; s3.className='stat-v '+(live?cls(since):'nt');
+    const bs=document.getElementById('bsince-'+c.id);
+    if(bs){bs.textContent=live?pct(since):'—'; bs.className=live?cls(since):'nt';}
+
+    // live lines
+    const box=document.getElementById('live-'+c.id);
+    if(!live){ box.innerHTML='<div class="live-line yellow"><span class="dot"></span><span>Live prices not loaded. Showing the '+BUILD_LABEL+' build price. Tap Refresh.</span></div>'; }
+    else{
+      const lines=liveLines(c,d,ctx);
+      box.innerHTML=lines.map(([lvl,t])=>'<div class="live-line '+lvl+'"><span class="dot"></span><span>'+esc(t)+'</span></div>').join('');
+      const order={red:3,yellow:2,green:1,grey:0};
+      worstLvl[c.id]=lines.reduce((m,[l])=>order[l]>order[m]?l:m,'grey');
+    }
+    const card=document.getElementById('card-'+c.id);
+    card.classList.remove('lvl-red','lvl-yellow','lvl-green');
+    if(live&&worstLvl[c.id]!=='grey') card.classList.add('lvl-'+worstLvl[c.id]);
+
+    // target tracker
+    if(c.targets.length){
+      const n=c.targets.find(t=>t.p>p)||c.targets[c.targets.length-1];
+      const pr=Math.max(0,Math.min(100,p/n.p*100));
+      document.getElementById('tgtfill-'+c.id).style.width=pr.toFixed(0)+'%';
+      const tp=document.getElementById('tgtpct-'+c.id);
+      tp.textContent=pr.toFixed(0)+'%'; tp.style.color=pr>=100?'var(--green)':(pr>=93?'var(--yellow)':'var(--text2)');
+      document.getElementById('tgtlbl-'+c.id).textContent='to '+fmt(n.p,c.dec);
+    }
+  });
+
+  // totals
+  document.getElementById('totalValue').textContent=total?'$'+total.toLocaleString('en',{maximumFractionDigits:0}):'—';
+  const td=document.getElementById('totalDelta');
+  if(live&&total){const diff=total-benchTotal, dp=(total/benchTotal-1)*100;
+    td.textContent=(diff>=0?'▲ +$':'▼ −$')+Math.abs(diff).toFixed(0)+' ('+pct(dp)+') since Hawk build '+BUILD_LABEL; td.className='total-delta '+cls(diff);}
+  else {td.textContent='Hawk build snapshot · '+BUILD_LABEL+' 02:57 KL'; td.className='total-delta nt';}
+  if(big) document.getElementById('biggestHolding').textContent=big.sym+' '+money(vals[big.id]);
+
+  renderAlerts(map,live,vals,total);
+}
+
+/* ---------- portfolio-wide alerts ---------- */
+function renderAlerts(map,live,vals,total){
+  const A=[]; const now=new Date();
+  if(live&&map.btc){
+    const g=(map.btc.price/BTC_RULE_LINE-1)*100;
+    if(g<0) A.push(['red','<strong>BTC '+fmt(map.btc.price,0)+' is below $58.6K.</strong> If the 8am KL daily close is below it, your rule says sell 25% of BNB and XRP.']);
+    else if(g<3) A.push(['yellow','<strong>BTC '+fmt(map.btc.price,0)+'</strong> is only '+g.toFixed(1)+'% above the $58.6K rule line.']);
+  }
+  // blackout before FOMC / CPI
+  const fed=new Date(EVENTS[0].date), cpi=new Date(EVENTS[1].date);
+  if(now<cpi && (fed-now)<BLACKOUT_DAYS*86400000) A.push(['yellow','🚫 <strong>No new buys</strong> until after CPI (10 Dec, 9:30pm KL). Rule: no buys in the days before FOMC or CPI.']);
+  if(live&&total&&vals.bnb!=null&&vals.xrp!=null){
+    const share=(vals.bnb+vals.xrp)/total*100;
+    if(share>=75) A.push(['grey','BNB + XRP are <strong>'+share.toFixed(0)+'%</strong> of the portfolio. When you add to core, BTC comes first.']);
+  }
+  document.getElementById('alertStrip').innerHTML=A.map(([l,t])=>'<div class="alert '+l+'">'+t+'</div>').join('');
+}
+
+/* ---------- fetching ---------- */
+async function getMarkets(){
+  const res=await fetch(CG_MARKETS,{cache:'no-store'});
+  if(!res.ok) throw new Error('HTTP '+res.status);
+  const arr=await res.json();
+  if(!Array.isArray(arr)) throw new Error('Unexpected reply');
+  const map={};
+  arr.forEach(r=>{const c=COINS.find(x=>x.cg===r.id); if(c&&r.current_price!=null) map[c.id]={
+    price:r.current_price, chg24:r.price_change_percentage_24h_in_currency??r.price_change_percentage_24h,
+    chg7:r.price_change_percentage_7d_in_currency??null, high:r.high_24h, low:r.low_24h};});
+  return map;
+}
+async function getSimple(){   // same call the old index.html used
+  const res=await fetch(CG_SIMPLE,{cache:'no-store'});
+  if(!res.ok) throw new Error('HTTP '+res.status);
+  const data=await res.json(); const map={};
+  COINS.forEach(c=>{const i=data[c.cg]; if(i&&i.usd) map[c.id]={price:i.usd,chg24:i.usd_24h_change??null,chg7:null,high:null,low:null};});
+  return map;
 }
 
 async function fetchAllPrices(){
-  const btn=document.getElementById('refreshBtn');
-  const icon=document.getElementById('refreshIcon');
-  const err=document.getElementById('errorBar');
+  const btn=document.getElementById('refreshBtn'), icon=document.getElementById('refreshIcon'), err=document.getElementById('errorBar');
   btn.disabled=true; icon.classList.add('spin');
   document.getElementById('statusText').textContent='Fetching live prices…';
   err.classList.remove('visible');
-
+  let map=null, mode='full', firstErr=null;
+  try{ map=await getMarkets(); }catch(e){ firstErr=e; }
+  if(!map||Object.keys(map).length<COINS.length){
+    try{ const s=await getSimple(); map=Object.assign(s,map||{}); if(firstErr||!map) mode='basic'; }catch(e){ if(!map||!Object.keys(map).length){ map=null; firstErr=firstErr||e; } }
+  }
   try{
-    const res=await fetch(CG_URL,{cache:'no-store'});
-    if(!res.ok) throw new Error('HTTP '+res.status);
-    const data=await res.json();
-
-    let total=0,bigVal=0,bigSym='',failCount=0;
-    const vals={};
-
-    Object.entries(HOLDINGS).forEach(([cgId,h])=>{
-      const info=data[cgId];
-      if(!info||!info.usd){failCount++;return;}
-      const price=info.usd;
-      const chg=info.usd_24h_change||0;
-      const val=h.coins*price;
-      vals[h.id]=val;
-      total+=val;
-      if(val>bigVal){bigVal=val;bigSym=h.id.toUpperCase();}
-
-      const valEl=document.getElementById('val-'+h.id);
-      const oldVal=parseFloat((valEl?.textContent||'').replace(/[^0-9.]/g,''))||0;
-      if(oldVal) flash(h.id,price>=oldVal?'up':'dn');
-
-      const chgEl=document.getElementById('chg-'+h.id);
-      const hvalEl=document.getElementById('hval-'+h.id);
-      if(valEl) valEl.textContent=fmt(price,h.pDec);
-      if(chgEl){
-        chgEl.textContent=(chg>=0?'▲':'▼')+Math.abs(chg).toFixed(2)+'%';
-        chgEl.className='cprice-chg '+(chg>=0?'up':'dn');
-      }
-      if(hvalEl) hvalEl.textContent=val>=1000?'$'+val.toLocaleString('en',{maximumFractionDigits:0}):'$'+val.toFixed(2);
-      updateTarget(h.id,price);
-    });
-
-    // share of portfolio for BNB and BTC
-    if(total){
-      if(vals.bnb!=null) document.getElementById('det-bnb').textContent='2.59 coins · '+(vals.bnb/total*100).toFixed(1)+'%';
-      if(vals.btc!=null) document.getElementById('det-btc').textContent='0.00718 coins · '+(vals.btc/total*100).toFixed(1)+'%';
-    }
-
-    document.getElementById('totalValue').textContent='$'+total.toLocaleString('en',{maximumFractionDigits:0});
-    document.getElementById('totalDelta').textContent='7 coins · CoinGecko live'+(failCount?' · '+failCount+' failed':' ✓');
-    document.getElementById('biggestHolding').textContent=bigSym+' $'+bigVal.toLocaleString('en',{maximumFractionDigits:0});
-    if(failCount){err.textContent='⚠ '+failCount+' coin(s) failed — tap Refresh';err.classList.add('visible');}
-
+    if(!map||!Object.keys(map).length) throw (firstErr||new Error('No prices returned'));
+    const missing=COINS.filter(c=>!map[c.id]).map(c=>c.sym);
+    // fill any missing coin with its build price so totals stay sensible
+    missing.forEach(sym=>{const c=COINS.find(x=>x.sym===sym); map[c.id]={price:c.bench,chg24:null,chg7:null,high:null,low:null};});
+    isLive=true; render(map,true);
+    if(missing.length){err.textContent='⚠ No live price for '+missing.join(', ')+'. Showing the '+BUILD_LABEL+' build price for '+(missing.length>1?'those':'it')+'.';err.classList.add('visible');}
     lastFetch=Date.now();
-    document.getElementById('statusText').textContent=failCount?'⚠ '+failCount+' failed':'✓ All prices live';
+    document.getElementById('statusText').textContent=missing.length?'⚠ '+missing.length+' coin(s) missing':(mode==='basic'?'✓ Live prices (basic mode)':'✓ All prices live');
+    document.getElementById('sourceText').textContent=mode==='basic'?'⚡ CoinGecko simple price · basic mode (no 24h high/low or 7-day data)':'⚡ CoinGecko API · live prices · auto-refreshes every 60s';
     setTimeout(()=>{document.getElementById('statusText').textContent='Live prices';},3000);
     const now=new Date();
-    document.getElementById('lastUpdated').textContent='Updated: '+now.toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true})+' · '+now.toLocaleDateString('en-MY',{day:'numeric',month:'short',year:'numeric'});
+    document.getElementById('lastUpdated').textContent='Prices updated: '+now.toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Asia/Kuala_Lumpur'})+' KL · '+now.toLocaleDateString('en-MY',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kuala_Lumpur'});
     document.getElementById('footerTime').textContent=now.toISOString().slice(0,19).replace('T',' ')+' UTC';
   }catch(e){
-    err.textContent='⚠ '+e.message+' — tap Refresh';
+    err.textContent='⚠ Live prices not loading ('+e.message+'). Numbers below are from '+(lastFetch?'the last successful refresh':'the '+BUILD_LABEL+' build')+'. Tap Refresh.';
     err.classList.add('visible');
     document.getElementById('statusText').textContent='Fetch failed — tap Refresh';
-  }finally{
-    btn.disabled=false; icon.classList.remove('spin');
-  }
+    if(!isLive){ const m={}; COINS.forEach(c=>m[c.id]={price:c.bench,chg24:null,chg7:null,high:null,low:null}); render(m,false); }
+  }finally{ btn.disabled=false; icon.classList.remove('spin'); }
 }
 
 function startAgeTimer(){
-  if(ageInterval)clearInterval(ageInterval);
+  if(ageInterval) clearInterval(ageInterval);
   ageInterval=setInterval(()=>{
-    if(!lastFetch)return;
-    const secs=Math.floor((Date.now()-lastFetch)/1000);
-    const mins=Math.floor(secs/60),s=secs%60;
+    if(!lastFetch) return;
+    const secs=Math.floor((Date.now()-lastFetch)/1000), mins=Math.floor(secs/60), s=secs%60;
     const bar=document.getElementById('refreshBar');
-    const t=new Date(lastFetch).toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
-    document.getElementById('ageText').textContent=(secs<60?secs+'s ago':mins+'m '+s+'s ago')+' · '+t;
+    const t=new Date(lastFetch).toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true,timeZone:'Asia/Kuala_Lumpur'});
+    document.getElementById('ageText').textContent=(secs<60?secs+'s ago':mins+'m '+s+'s ago')+' · '+t+' KL';
     if(secs>=900){bar.classList.add('stale');document.getElementById('statusText').textContent='Prices may be stale';}
     else bar.classList.remove('stale');
   },1000);
 }
 
 function countdown(){
-  const now=new Date();
-  // Times are in KL (UTC+8). Whole days left (rounded down); under 24h shows TODAY; past events show DONE.
-  const events=[
-    {id:'daysMinutes', date:'2026-11-19T03:00:00+08:00', label:'FOMC Minutes'},
-    {id:'daysBeige',   date:'2026-11-26T03:00:00+08:00', label:'Beige Book'},
-    {id:'daysFed',     date:'2026-12-10T03:00:00+08:00', label:'FOMC Dec 9'},
-    {id:'daysCPI3',    date:'2026-12-10T21:30:00+08:00', label:'CPI Dec 10'},
-  ];
-  let next=null,minMs=Infinity;
-  events.forEach(ev=>{
-    const ms=new Date(ev.date)-now;
-    const el=document.getElementById(ev.id);
-    if(ms<0){ if(el)el.textContent='DONE'; return; }
-    const d=Math.floor(ms/86400000);
-    if(el)el.textContent=d===0?'TODAY':d;
+  const now=new Date(); let next=null,minMs=Infinity;
+  EVENTS.forEach(ev=>{
+    const ms=new Date(ev.date)-now, el=document.getElementById(ev.id);
+    if(ms<0){ if(el) el.textContent='DONE'; return; }
+    const d=Math.floor(ms/86400000); if(el) el.textContent=d===0?'TODAY':d;
     if(ms<minMs){minMs=ms;next=ev;}
   });
   const ec=document.getElementById('countdown');
-  if(ec){
-    if(next){const d=Math.floor(minMs/86400000);ec.textContent=(d===0?'TODAY':'in '+d+'d')+' · '+next.label;}
-    else ec.textContent='No events set';
-  }
+  if(next){const d=Math.floor(minMs/86400000); ec.textContent=(d===0?'TODAY':'in '+d+'d')+' · '+next.label;}
+  else ec.textContent='No events set';
 }
 
+buildCards();
+(function(){const m={}; COINS.forEach(c=>m[c.id]={price:c.bench,chg24:null,chg7:null,high:null,low:null}); render(m,false);})();
 document.getElementById('refreshBtn').addEventListener('click',fetchAllPrices);
-countdown();
-setInterval(countdown,60000);
-fetchAllPrices();
-startAgeTimer();
-setInterval(fetchAllPrices,60000);
+countdown(); setInterval(countdown,60000);
+fetchAllPrices(); startAgeTimer(); setInterval(fetchAllPrices,60000);
 </script>
-
-
-</body></html>
+</body>
+</html>
