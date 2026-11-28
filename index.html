@@ -163,7 +163,7 @@ body{padding-bottom:calc(var(--safe-bot) + 16px)}
   </div>
   <button class="refresh-btn" id="refreshBtn">
     <svg id="refreshIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35A7.96 7.96 0 0012 4a8 8 0 00-8 8 8 8 0 008 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18a6 6 0 01-6-6 6 6 0 016-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
-    Refresh Prices
+    <span id="btnLabel">Refresh Prices</span>
   </button>
 </div>
 
@@ -252,7 +252,7 @@ body{padding-bottom:calc(var(--safe-bot) + 16px)}
 <div class="footer">
   <span id="sourceText">⚡ CoinGecko API · live prices · auto-refreshes every 60s</span>
   <span style="display:flex;align-items:center;gap:8px">
-    <span class="build-badge">🦅 Hawk build · 29 Nov 2026 · 02:57 KL · v2 merged</span>
+    <span class="build-badge">🦅 Hawk build · 29 Nov 2026 · 03:35 KL · v2.1 refresh fix</span>
     <span style="font-family:var(--mono);font-size:10px;color:var(--text3)" id="footerTime">—</span>
   </span>
 </div>
@@ -524,36 +524,61 @@ async function getSimple(){   // same call the old index.html used
   return map;
 }
 
-async function fetchAllPrices(){
-  const btn=document.getElementById('refreshBtn'), icon=document.getElementById('refreshIcon'), err=document.getElementById('errorBar');
-  btn.disabled=true; icon.classList.add('spin');
-  document.getElementById('statusText').textContent='Fetching live prices…';
-  err.classList.remove('visible');
-  let map=null, mode='full', firstErr=null;
-  try{ map=await getMarkets(); }catch(e){ firstErr=e; }
-  if(!map||Object.keys(map).length<COINS.length){
-    try{ const s=await getSimple(); map=Object.assign(s,map||{}); if(firstErr||!map) mode='basic'; }catch(e){ if(!map||!Object.keys(map).length){ map=null; firstErr=firstErr||e; } }
+const COOLDOWN_MS=20000;      // minimum gap between requests (CoinGecko free limit)
+const RETRY_MS=30000;         // wait after a refused request
+let busy=false, lastAttempt=0, statusTimer=null, retryTimer=null, cdTimer=null;
+
+function setStatus(t,ms){ clearTimeout(statusTimer); document.getElementById('statusText').textContent=t;
+  if(ms) statusTimer=setTimeout(()=>{document.getElementById('statusText').textContent='Live prices';},ms); }
+
+function lockButton(ms){
+  const btn=document.getElementById('refreshBtn'); const label=document.getElementById('btnLabel');
+  clearInterval(cdTimer); btn.disabled=true; const until=Date.now()+ms;
+  const tick=()=>{ const left=Math.ceil((until-Date.now())/1000);
+    if(left<=0){ clearInterval(cdTimer); btn.disabled=false; label.textContent='Refresh Prices'; }
+    else label.textContent='Wait '+left+'s'; };
+  tick(); cdTimer=setInterval(tick,500);
+}
+
+async function fetchAllPrices(manual){
+  if(busy) return;
+  if(Date.now()-lastAttempt<COOLDOWN_MS){ if(manual) setStatus('Just refreshed. Wait a few seconds',3000); return; }
+  if(!manual && document.visibilityState==='hidden') return;   // don't use up the limit from background tabs
+  busy=true; lastAttempt=Date.now(); clearTimeout(retryTimer);
+  const icon=document.getElementById('refreshIcon'), err=document.getElementById('errorBar');
+  document.getElementById('refreshBtn').disabled=true; icon.classList.add('spin');
+  setStatus('Fetching live prices…');
+  let map=null, mode='full', firstErr=null, refused=false;
+  try{ map=await getMarkets(); }
+  catch(e){ firstErr=e; refused=(e instanceof TypeError)||/429/.test(e.message); }
+  // use the backup only if CoinGecko answered but the fuller list had a problem (not when it's refusing us)
+  if(!refused && (!map||Object.keys(map).length<COINS.length)){
+    try{ const s=await getSimple(); map=Object.assign(s,map||{}); if(firstErr) mode='basic'; }
+    catch(e){ if(!map||!Object.keys(map).length){ map=null; firstErr=firstErr||e; } }
   }
   try{
     if(!map||!Object.keys(map).length) throw (firstErr||new Error('No prices returned'));
+    err.classList.remove('visible');
     const missing=COINS.filter(c=>!map[c.id]).map(c=>c.sym);
-    // fill any missing coin with its build price so totals stay sensible
     missing.forEach(sym=>{const c=COINS.find(x=>x.sym===sym); map[c.id]={price:c.bench,chg24:null,chg7:null,high:null,low:null};});
     isLive=true; render(map,true);
     if(missing.length){err.textContent='⚠ No live price for '+missing.join(', ')+'. Showing the '+BUILD_LABEL+' build price for '+(missing.length>1?'those':'it')+'.';err.classList.add('visible');}
     lastFetch=Date.now();
-    document.getElementById('statusText').textContent=missing.length?'⚠ '+missing.length+' coin(s) missing':(mode==='basic'?'✓ Live prices (basic mode)':'✓ All prices live');
+    setStatus(missing.length?'⚠ '+missing.length+' coin(s) missing':(mode==='basic'?'✓ Live prices (basic mode)':'✓ All prices live'),3000);
     document.getElementById('sourceText').textContent=mode==='basic'?'⚡ CoinGecko simple price · basic mode (no 24h high/low or 7-day data)':'⚡ CoinGecko API · live prices · auto-refreshes every 60s';
-    setTimeout(()=>{document.getElementById('statusText').textContent='Live prices';},3000);
     const now=new Date();
     document.getElementById('lastUpdated').textContent='Prices updated: '+now.toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Asia/Kuala_Lumpur'})+' KL · '+now.toLocaleDateString('en-MY',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kuala_Lumpur'});
     document.getElementById('footerTime').textContent=now.toISOString().slice(0,19).replace('T',' ')+' UTC';
+    lockButton(COOLDOWN_MS);
   }catch(e){
-    err.textContent='⚠ Live prices not loading ('+e.message+'). Numbers below are from '+(lastFetch?'the last successful refresh':'the '+BUILD_LABEL+' build')+'. Tap Refresh.';
+    const shown=lastFetch?'the last successful refresh ('+new Date(lastFetch).toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Asia/Kuala_Lumpur'})+' KL)':'the '+BUILD_LABEL+' build';
+    err.textContent=(refused?'⏳ CoinGecko is busy (free limit reached). Retrying by itself in 30s.':'⚠ Live prices not loading ('+e.message+'). Retrying in 30s.')+' Prices shown are from '+shown+'.';
     err.classList.add('visible');
-    document.getElementById('statusText').textContent='Fetch failed — tap Refresh';
+    setStatus(refused?'CoinGecko busy, retrying soon':'Fetch failed, retrying soon');
     if(!isLive){ const m={}; COINS.forEach(c=>m[c.id]={price:c.bench,chg24:null,chg7:null,high:null,low:null}); render(m,false); }
-  }finally{ btn.disabled=false; icon.classList.remove('spin'); }
+    lockButton(RETRY_MS);
+    retryTimer=setTimeout(()=>{lastAttempt=0;fetchAllPrices(false);},RETRY_MS);
+  }finally{ busy=false; icon.classList.remove('spin'); }
 }
 
 function startAgeTimer(){
@@ -564,7 +589,7 @@ function startAgeTimer(){
     const bar=document.getElementById('refreshBar');
     const t=new Date(lastFetch).toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true,timeZone:'Asia/Kuala_Lumpur'});
     document.getElementById('ageText').textContent=(secs<60?secs+'s ago':mins+'m '+s+'s ago')+' · '+t+' KL';
-    if(secs>=900){bar.classList.add('stale');document.getElementById('statusText').textContent='Prices may be stale';}
+    if(secs>=900){bar.classList.add('stale');setStatus('Prices may be stale');}
     else bar.classList.remove('stale');
   },1000);
 }
@@ -584,9 +609,10 @@ function countdown(){
 
 buildCards();
 (function(){const m={}; COINS.forEach(c=>m[c.id]={price:c.bench,chg24:null,chg7:null,high:null,low:null}); render(m,false);})();
-document.getElementById('refreshBtn').addEventListener('click',fetchAllPrices);
+document.getElementById('refreshBtn').addEventListener('click',()=>fetchAllPrices(true));
 countdown(); setInterval(countdown,60000);
-fetchAllPrices(); startAgeTimer(); setInterval(fetchAllPrices,60000);
+fetchAllPrices(true); startAgeTimer(); setInterval(()=>fetchAllPrices(false),60000);
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && lastFetch && Date.now()-lastFetch>60000) fetchAllPrices(false); });
 </script>
 </body>
 </html>
